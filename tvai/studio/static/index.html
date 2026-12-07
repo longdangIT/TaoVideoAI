@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tvai-token" content="{{TOKEN}}">
+<title>TaoVideoAI Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▶</span> TaoVideoAI <b>Studio</b></div>
+  <select id="projectSelect" title="Dự án"></select>
+  <div class="spacer"></div>
+  <div class="chip" id="budgetChip" title="Credit đã dùng / ngân sách dự án">—</div>
+  <button class="btn ghost" id="undoBtn" title="Hoàn tác (Ctrl+Z)">↶</button>
+  <button class="btn ghost" id="redoBtn" title="Làm lại (Ctrl+Y)">↷</button>
+  <span class="save-state" id="saveState"></span>
+  <button class="btn primary" id="exportBtn">Xuất phim</button>
+</header>
+
+<main class="workspace">
+  <!-- Thư viện -->
+  <section class="panel library">
+    <nav class="tabs" data-tabs="lib">
+      <button class="tab active" data-tab="shots">Cảnh quay</button>
+      <button class="tab" data-tab="characters">Nhân vật</button>
+      <button class="tab" data-tab="locations">Bối cảnh</button>
+      <button class="tab" data-tab="renders">Bản dựng</button>
+    </nav>
+    <div class="tab-body" id="libBody"></div>
+  </section>
+
+  <!-- Màn hình xem -->
+  <section class="panel monitor">
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="stage-empty" id="stageEmpty">Hết timeline</div>
+      </div>
+    </div>
+    <div class="transport">
+      <span class="clip-label" id="clipLabel"></span>
+      <div class="transport-center">
+        <button class="icon-btn" id="prevBtn" title="Về đầu clip trước">⏮</button>
+        <button class="icon-btn play" id="playBtn" title="Phát / dừng (Space)">▶</button>
+        <button class="icon-btn" id="nextBtn" title="Sang clip sau">⏭</button>
+      </div>
+      <span class="timecode"><b id="tcNow">00:00.0</b> / <span id="tcTotal">00:00.0</span></span>
+    </div>
+  </section>
+
+  <!-- Thuộc tính -->
+  <section class="panel inspector">
+    <nav class="tabs" data-tabs="insp">
+      <button class="tab active" data-tab="video">Hình ảnh</button>
+      <button class="tab" data-tab="audio">Âm thanh</button>
+      <button class="tab" data-tab="shot">Phân cảnh</button>
+    </nav>
+    <div class="tab-body" id="inspBody"></div>
+  </section>
+</main>
+
+<!-- Timeline -->
+<section class="timeline">
+  <div class="tl-toolbar">
+    <button class="tool" id="splitBtn" title="Tách clip tại đầu phát (S)">✂ Tách</button>
+    <button class="tool" id="deleteBtn" title="Xoá clip khỏi timeline (Delete)">🗑 Xoá</button>
+    <button class="tool" id="detachBtn" title="Tách âm thanh khỏi hình">⛓ Tách âm thanh</button>
+    <button class="tool" id="muteBtn" title="Tắt / bật tiếng clip">🔇 Tắt tiếng</button>
+    <div class="spacer"></div>
+    <span class="hint">Kéo thân clip để đổi thứ tự · kéo mép để cắt · Space phát · S tách</span>
+    <label class="zoom">− <input type="range" id="zoom" min="10" max="200" value="48"> +</label>
+  </div>
+  <div class="tl-body">
+    <div class="tl-heads">
+      <div class="tl-head ruler-head"></div>
+      <div class="tl-head v"><span>V1</span> Hình</div>
+      <div class="tl-head a"><span>A1</span> Âm thanh</div>
+    </div>
+    <div class="tl-scroll" id="tlScroll">
+      <div class="tl-content" id="tlContent">
+        <div class="ruler" id="ruler"></div>
+        <div class="track v" id="trackV"></div>
+        <div class="track a" id="trackA"></div>
+        <div class="playhead" id="playhead"><div class="ph-knob"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-back hidden" id="modalBack">
+  <div class="modal">
+    <div class="modal-head"><b id="modalTitle"></b><button class="icon-btn" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

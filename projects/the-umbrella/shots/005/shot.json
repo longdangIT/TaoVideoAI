@@ -1,0 +1,43 @@
+{
+  "id": "005",
+  "status": "video_ready",
+  "created": "2026-12-02T15:08:52",
+  "beat": "That evening in Dad's kitchen; Daniel opens the watch and freezes.",
+  "duration_sec": 10,
+  "location": {
+    "id": "kitchen",
+    "version": "v1_evening"
+  },
+  "characters": [
+    {
+      "id": "daniel",
+      "version": "v1_funeral",
+      "action": "sits at the table, picks up the watch, clicks the lid open and freezes"
+    },
+    {
+      "id": "marcus",
+      "version": "v1_funeral",
+      "action": "sits across from Daniel, notices his reaction and leans forward"
+    }
+  ],
+  "camera": "medium wide from the end of the table, slow push-in toward the watch",
+  "lighting": "single warm yellow pendant lamp over the table, cold blue dusk through the rain-streaked window",
+  "ambience": "rain tapping on the window, a refrigerator hum, the metallic click of a pocket watch lid opening",
+  "dialogue": [],
+  "narration": "",
+  "transition": "scene_change",
+  "consistency_prefix": true,
+  "keyframe_prompt": "Medium wide shot from the end of a worn wooden kitchen table in a small old lived-in American kitchen at dusk. Two brothers sit across from each other, still in damp funeral clothes. On the left, Daniel: 28-year-old man, slim, short dark brown hair, light stubble, pale tired face, slim black suit, white shirt, loosened thin black tie. On the right, Marcus: 35-year-old man, tall and broad-shouldered, short black hair greying at the temples, trimmed short beard, weathered face, black suit and black shirt, his long charcoal wool overcoat hung on the back of his chair. On the table between them: a closed brass pocket watch with a scratched lid and two untouched mugs of coffee. A folded black umbrella leans against the wall, dripping onto the floor. A single warm yellow pendant lamp hangs over the table; cold blue dusk through a rain-streaked window, faded floral wallpaper, old refrigerator. Both men sit in tired silence, looking down at the watch. Warm yellow light against cold blue shadows. Photorealistic film still, 35mm anamorphic lens, shallow depth of field.",
+  "video_prompt": "The camera slowly pushes in from the end of the table toward the brass pocket watch. Daniel reaches out, picks up the watch with both hands and clicks the lid open with his thumb. He freezes, staring at the inside of the lid, his lips parting slightly, his eyes widening. Marcus notices, frowns, and slowly leans forward across the table to see. The shot ends on Daniel holding the open watch in the lamplight, both men motionless, the inside of the lid not visible to the camera. Quiet, intimate, still. Photorealistic cinematic drama.",
+  "transforms": [],
+  "attempts": {
+    "keyframe": 1,
+    "video": 1
+  },
+  "extra_attempts": {
+    "keyframe": 0,
+    "video": 0
+  },
+  "summary": "",
+  "approved": false
+}

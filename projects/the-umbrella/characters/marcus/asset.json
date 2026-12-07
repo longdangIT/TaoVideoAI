@@ -1,0 +1,27 @@
+{
+  "id": "marcus",
+  "kind": "character",
+  "name": "Marcus",
+  "role": "Older brother, 35. Left town ten years ago after a fight with their father.",
+  "description": "Tall broad-shouldered man, 35.",
+  "versions": [
+    {
+      "id": "v1_funeral",
+      "label": "Funeral, with umbrella",
+      "description": "35-year-old man, tall and broad-shouldered, short black hair greying at the temples, neatly trimmed short beard, dark brown eyes, weathered face; wearing a long charcoal wool overcoat over a black suit and black shirt, holding a large closed black umbrella",
+      "base_version": null,
+      "from_shot": null,
+      "aspect_ratio": "9:16",
+      "prompts": {
+        "front": "Front view, standing straight, umbrella held at his side, calm guilty expression, looking at camera. 35-year-old man, tall and broad-shouldered, short black hair greying at the temples, neatly trimmed short beard, dark brown eyes, weathered face; wearing a long charcoal wool overcoat over a black suit and black shirt, holding a large closed black umbrella, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k",
+        "side": "Three-quarter side view (45 degrees), standing, same man, same outfit and umbrella. 35-year-old man, tall and broad-shouldered, short black hair greying at the temples, neatly trimmed short beard, dark brown eyes, weathered face; wearing a long charcoal wool overcoat over a black suit and black shirt, holding a large closed black umbrella, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k",
+        "back": "Back view (180 degrees), standing, same man, same overcoat, back of head visible. 35-year-old man, tall and broad-shouldered, short black hair greying at the temples, neatly trimmed short beard, dark brown eyes, weathered face; wearing a long charcoal wool overcoat over a black suit and black shirt, holding a large closed black umbrella, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k"
+      },
+      "approved": true,
+      "created": "2026-12-02T12:17:04",
+      "approved_at": "2026-12-02T12:40:04"
+    }
+  ],
+  "created": "2026-12-02T12:17:04",
+  "voice": "man in his mid 30s, deep low baritone, slow and gentle, slightly rough, General American accent"
+}

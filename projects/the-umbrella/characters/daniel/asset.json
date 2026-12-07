@@ -1,0 +1,27 @@
+{
+  "id": "daniel",
+  "kind": "character",
+  "name": "Daniel",
+  "role": "Younger brother, 28. Stayed home and nursed their dying father.",
+  "description": "Slim man, 28, average height.",
+  "versions": [
+    {
+      "id": "v1_funeral",
+      "label": "Funeral, soaked",
+      "description": "28-year-old man, slim build, short dark brown hair, light stubble, hazel eyes with dark circles, pale tired face; wearing a slim black suit, white shirt, thin black tie slightly loosened, black leather shoes; hair and suit wet from rain",
+      "base_version": null,
+      "from_shot": null,
+      "aspect_ratio": "9:16",
+      "prompts": {
+        "front": "Front view, standing straight, arms relaxed, neutral sad expression, looking at camera. 28-year-old man, slim build, short dark brown hair, light stubble, hazel eyes with dark circles, pale tired face; wearing a slim black suit, white shirt, thin black tie slightly loosened, black leather shoes; hair and suit wet from rain, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k",
+        "side": "Three-quarter side view (45 degrees), standing, same man, same outfit. 28-year-old man, slim build, short dark brown hair, light stubble, hazel eyes with dark circles, pale tired face; wearing a slim black suit, white shirt, thin black tie slightly loosened, black leather shoes; hair and suit wet from rain, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k",
+        "back": "Back view (180 degrees), standing, same man, same outfit, back of head and suit visible. 28-year-old man, slim build, short dark brown hair, light stubble, hazel eyes with dark circles, pale tired face; wearing a slim black suit, white shirt, thin black tie slightly loosened, black leather shoes; hair and suit wet from rain, photorealistic cinematic character reference, full body, pure white seamless background, soft diffuse even studio light, no shadows, sharp focus, 8k"
+      },
+      "approved": true,
+      "created": "2026-12-02T12:17:03",
+      "approved_at": "2026-12-02T12:40:04"
+    }
+  ],
+  "created": "2026-12-02T12:17:03",
+  "voice": "man in his late 20s, soft husky tenor, tired and restrained, speaks quietly, General American accent"
+}

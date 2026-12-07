@@ -1,0 +1,56 @@
+{
+  "id": "002",
+  "status": "done",
+  "created": "2026-12-02T12:48:18",
+  "beat": "The umbrella — Marcus shelters him; first words in ten years.",
+  "duration_sec": 10,
+  "location": {
+    "id": "cemetery",
+    "version": "v1_rain"
+  },
+  "characters": [
+    {
+      "id": "daniel",
+      "version": "v1_funeral",
+      "action": "keeps staring at the grave, jaw tight, never turns his head"
+    },
+    {
+      "id": "marcus",
+      "version": "v1_funeral",
+      "action": "brings the open umbrella over Daniel, looks at the grave, lowers his eyes"
+    }
+  ],
+  "camera": "medium two-shot in side profile, static at first, then a slow arc to reveal both faces",
+  "lighting": "same overcast grey light, faces slightly darker under the umbrella",
+  "ambience": "rain drumming on umbrella fabric, softer rain falling on the grass and headstones around them",
+  "dialogue": [
+    {
+      "speaker": "daniel",
+      "line": "You missed everything.",
+      "delivery": "cold, barely above a whisper, without looking at him"
+    },
+    {
+      "speaker": "marcus",
+      "line": "I know.",
+      "delivery": "quiet, heavy with guilt"
+    }
+  ],
+  "narration": "",
+  "transition": "cut",
+  "consistency_prefix": true,
+  "keyframe_prompt": "Medium two-shot in side profile at a fresh grave covered with white lilies, heavy rain, hillside cemetery. Daniel, slim 28-year-old man with short wet dark brown hair, light stubble, soaked slim black suit and loosened thin black tie, stands on the left staring down at the grave, jaw tight, rain falling on him. Marcus, tall broad-shouldered 35-year-old man with short black hair greying at the temples and a trimmed beard, in a long charcoal wool overcoat over a black suit, steps in on the right holding a large open black umbrella, about to move it over Daniel's head. Overcast flat grey light, desaturated blue-grey palette, old grey headstones and bare trees softly blurred behind. Photorealistic film still, 35mm anamorphic lens, shallow depth of field.",
+  "video_prompt": "Marcus slowly moves the large open black umbrella over Daniel's head and the rain stops falling on Daniel. Daniel keeps staring at the grave and never turns his head. Daniel speaks first without looking at Marcus; after a short pause Marcus answers and lowers his eyes. The camera holds still at first, then makes a slow arc around them to reveal both faces in profile under the umbrella. Photorealistic cinematic drama, subtle restrained acting, natural motion.",
+  "transforms": [],
+  "attempts": {
+    "keyframe": 1,
+    "video": 1
+  },
+  "extra_attempts": {
+    "keyframe": 0,
+    "video": 0
+  },
+  "summary": "Marcus arrives and holds his umbrella over Daniel. Daniel, without looking: 'You missed everything.' Marcus: 'I know.'",
+  "approved": true,
+  "approved_at": "2026-12-02T12:59:12",
+  "committed": "2026-12-02T12:59:12"
+}

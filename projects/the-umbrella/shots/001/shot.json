@@ -1,0 +1,40 @@
+{
+  "id": "001",
+  "status": "done",
+  "created": "2026-12-02T12:40:04",
+  "beat": "Alone — Daniel alone at the grave; someone is coming.",
+  "duration_sec": 10,
+  "location": {
+    "id": "cemetery",
+    "version": "v1_rain"
+  },
+  "characters": [
+    {
+      "id": "daniel",
+      "version": "v1_funeral",
+      "action": "stands motionless at the grave, lifts his head slightly at the end"
+    }
+  ],
+  "camera": "slow push-in from wide to medium-wide, from slightly behind and to the side of Daniel",
+  "lighting": "flat overcast grey light, heavy rain streaks against dark trees",
+  "ambience": "heavy steady rain on grass and stone, a distant church bell tolls once, then near the end footsteps on wet gravel slowly approaching from behind",
+  "dialogue": [],
+  "narration": "",
+  "transition": "scene_change",
+  "consistency_prefix": true,
+  "keyframe_prompt": "Wide cinematic shot of a rainy hillside cemetery in late autumn. Daniel, a slim 28-year-old man with short dark brown hair and light stubble, wearing a soaked slim black suit, white shirt and loosened thin black tie, stands motionless in front of a fresh grave covered with white lilies, seen from slightly behind and to the side. Far in the background a few mourners with black umbrellas walk away down a winding gravel path. Old weathered grey headstones, bare black trees, heavy rain streaks, flat overcast grey light, desaturated blue-grey palette. Photorealistic film still, 35mm anamorphic lens, shallow depth of field.",
+  "video_prompt": "Slow push-in from a wide shot to a medium-wide shot, from slightly behind and to the side of Daniel. He stands completely still at the fresh grave while heavy rain falls on him; water drips from his hair and his soaked suit. In the far background the mourners with black umbrellas keep walking away down the path and disappear. In the last two seconds Daniel lifts his head slightly, as if he hears someone behind him. Photorealistic cinematic drama, natural subtle motion, steady camera.",
+  "transforms": [],
+  "attempts": {
+    "keyframe": 1,
+    "video": 1
+  },
+  "extra_attempts": {
+    "keyframe": 0,
+    "video": 0
+  },
+  "summary": "Daniel stands alone and soaked at his father's grave in the rain as the mourners leave; at the end he hears footsteps behind him.",
+  "approved": true,
+  "approved_at": "2026-12-02T12:48:18",
+  "committed": "2026-12-02T12:48:18"
+}

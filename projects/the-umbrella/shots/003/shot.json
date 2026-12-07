@@ -1,0 +1,56 @@
+{
+  "id": "003",
+  "status": "done",
+  "created": "2026-12-02T12:59:12",
+  "beat": "The watch — the father's watch; Daniel lets his brother in.",
+  "duration_sec": 10,
+  "location": {
+    "id": "cemetery",
+    "version": "v1_rain"
+  },
+  "characters": [
+    {
+      "id": "daniel",
+      "version": "v1_funeral",
+      "action": "tears up, closes his fingers around the watch, leans his forehead on Marcus's shoulder"
+    },
+    {
+      "id": "marcus",
+      "version": "v1_funeral",
+      "action": "holds out the watch in his open palm, then puts his free arm around Daniel"
+    }
+  ],
+  "camera": "close-up on Marcus's open palm holding the watch, slow tilt up to both faces under the umbrella",
+  "lighting": "soft overcast light under the umbrella, faint warm glint on the brass",
+  "ambience": "rain pattering on the umbrella fabric, a shaky breath from Daniel",
+  "dialogue": [
+    {
+      "speaker": "marcus",
+      "line": "Dad wanted you to have this. He said you'd forgive me first.",
+      "delivery": "gentle, voice cracking"
+    },
+    {
+      "speaker": "daniel",
+      "line": "He was right.",
+      "delivery": "broken, almost silent, through tears"
+    }
+  ],
+  "narration": "",
+  "transition": "cut",
+  "consistency_prefix": true,
+  "keyframe_prompt": "Close-up under a large black umbrella in the rain at a cemetery. Marcus's large open palm, the sleeve of his charcoal wool overcoat visible, holds out an old brass pocket watch with a scratched lid, raindrops beading on the brass, the only warm colour in the frame. Just above, slightly out of focus, Daniel's face, slim 28-year-old man with wet short dark brown hair and light stubble in a soaked black suit, looks down at the watch, eyes glistening. Soft overcast grey light, faint warm glint on the brass, desaturated blue-grey palette. Photorealistic film still, 35mm anamorphic lens, shallow depth of field.",
+  "video_prompt": "Close-up on Marcus's open palm holding the old brass pocket watch, then a slow tilt up to the two brothers' faces under the black umbrella. Marcus speaks gently while holding out the watch. Daniel's eyes fill with tears; he slowly closes his fingers around the watch over Marcus's hand and answers almost silently, then leans his forehead against Marcus's shoulder. Marcus puts his free arm around him while still holding the umbrella. Hold on the embrace. Photorealistic cinematic drama, subtle restrained acting, natural motion.",
+  "transforms": [],
+  "attempts": {
+    "keyframe": 1,
+    "video": 1
+  },
+  "extra_attempts": {
+    "keyframe": 0,
+    "video": 0
+  },
+  "summary": "Marcus gives Daniel their father's brass pocket watch: 'He said you'd forgive me first.' Daniel: 'He was right.' He leans his forehead on Marcus's shoulder; Marcus holds him.",
+  "approved": true,
+  "approved_at": "2026-12-02T13:06:39",
+  "committed": "2026-12-02T13:06:39"
+}

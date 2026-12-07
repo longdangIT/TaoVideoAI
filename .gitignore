@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+projects/*/shots/*/attempts/
+projects/*/renders/
+projects/*/shots/*/studio/
+
+# Ảnh và video do AI tạo: nặng, không đưa lên git
+projects/**/*.png
+projects/**/*.jpg
+projects/**/*.webp
+projects/**/*.mp4
+projects/**/*.m4a
+projects/**/_attempts/

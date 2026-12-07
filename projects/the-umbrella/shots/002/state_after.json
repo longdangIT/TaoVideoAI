@@ -1,0 +1,33 @@
+{
+  "act": 1,
+  "story_time": "Late autumn afternoon, during the burial, heavy rain",
+  "summary_so_far": "Daniel stands alone and soaked at his father's grave. Marcus, back after ten years, shelters him with an umbrella. Daniel, without looking: 'You missed everything.' Marcus: 'I know.'",
+  "characters": {
+    "daniel": {
+      "version": "v1_funeral",
+      "location": "cemetery, at the grave, under Marcus's umbrella",
+      "condition": "soaked but now sheltered",
+      "emotion": "cold anger, holding back tears",
+      "holding": "nothing"
+    },
+    "marcus": {
+      "version": "v1_funeral",
+      "location": "cemetery, beside Daniel at the grave",
+      "condition": "dry under umbrella",
+      "emotion": "deep guilt",
+      "holding": "open black umbrella over both, father's brass pocket watch in coat pocket"
+    }
+  },
+  "locations": {
+    "cemetery": {
+      "version": "v1_rain"
+    }
+  },
+  "open_threads": [
+    "Marcus missed the father's illness and death",
+    "Who gets the father's pocket watch",
+    "What the father kept inside the watch lid"
+  ],
+  "next_beat_hint": "Shot 003 per script.md: Marcus gives Daniel the father's watch; reconciliation.",
+  "updated": "2026-12-02T12:59:12"
+}

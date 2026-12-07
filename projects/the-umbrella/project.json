@@ -1,0 +1,73 @@
+{
+  "slug": "the-umbrella",
+  "title": "The Umbrella",
+  "created": "2026-12-02T12:17:03",
+  "provider": "tmtools",
+  "aspect_ratio": "16:9",
+  "language": "en",
+  "target_duration_sec": 70,
+  "budget": {
+    "max_credits": 60.0,
+    "max_retries_per_stage": 0,
+    "checkpoint_every_shots": 0
+  },
+  "audio": {
+    "dialogue_language": "English",
+    "narrator_voice": ""
+  },
+  "approvals": {
+    "outline": true,
+    "checkpoint_done_count": 0,
+    "final": false
+  },
+  "approval_log": [
+    {
+      "at": "2026-12-02T12:19:05",
+      "what": "outline"
+    },
+    {
+      "at": "2026-12-02T12:37:31",
+      "what": "outline reset: story extended to 7 shots, awaiting re-approval"
+    },
+    {
+      "at": "2026-12-02T12:38:54",
+      "what": "outline"
+    },
+    {
+      "at": "2026-12-02T12:38:54",
+      "what": "budget 60"
+    },
+    {
+      "at": "2026-12-02T12:40:04",
+      "what": "asset character/daniel/v1_funeral"
+    },
+    {
+      "at": "2026-12-02T12:40:04",
+      "what": "asset character/marcus/v1_funeral"
+    },
+    {
+      "at": "2026-12-02T12:40:04",
+      "what": "asset location/cemetery/v1_rain"
+    },
+    {
+      "at": "2026-12-02T12:40:04",
+      "what": "asset location/kitchen/v1_evening"
+    },
+    {
+      "at": "2026-12-02T12:48:18",
+      "what": "shot 001"
+    },
+    {
+      "at": "2026-12-02T12:59:12",
+      "what": "shot 002"
+    },
+    {
+      "at": "2026-12-02T13:06:39",
+      "what": "shot 003"
+    },
+    {
+      "at": "2026-12-02T15:08:44",
+      "what": "shot 004"
+    }
+  ]
+}

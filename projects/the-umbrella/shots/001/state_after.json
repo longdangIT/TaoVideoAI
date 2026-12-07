@@ -1,0 +1,33 @@
+{
+  "act": 1,
+  "story_time": "Late autumn afternoon, during the burial, heavy rain",
+  "summary_so_far": "Daniel stands alone and soaked at his father's fresh grave as the mourners leave; footsteps approach behind him.",
+  "characters": {
+    "daniel": {
+      "version": "v1_funeral",
+      "location": "cemetery, at the grave",
+      "condition": "soaked, exhausted",
+      "emotion": "numb grief, alert to the footsteps",
+      "holding": "nothing"
+    },
+    "marcus": {
+      "version": "v1_funeral",
+      "location": "cemetery, walking up behind Daniel",
+      "condition": "dry under umbrella",
+      "emotion": "guilt, nervous",
+      "holding": "open black umbrella, father's brass pocket watch in coat pocket"
+    }
+  },
+  "locations": {
+    "cemetery": {
+      "version": "v1_rain"
+    }
+  },
+  "open_threads": [
+    "Marcus missed the father's illness and death",
+    "Who gets the father's pocket watch",
+    "What the father kept inside the watch lid"
+  ],
+  "next_beat_hint": "Shot 002 per script.md: Marcus covers Daniel with the umbrella; first words in ten years.",
+  "updated": "2026-12-02T12:48:18"
+}

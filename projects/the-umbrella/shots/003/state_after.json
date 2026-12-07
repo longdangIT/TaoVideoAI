@@ -1,0 +1,32 @@
+{
+  "act": 1,
+  "story_time": "Late autumn afternoon, during the burial, heavy rain",
+  "summary_so_far": "At their father's rainy funeral, Marcus returns after ten years and shelters Daniel with his umbrella ('You missed everything.' / 'I know.'). He gives Daniel their father's brass pocket watch: 'He said you'd forgive me first.' Daniel: 'He was right.' and leans on his brother's shoulder.",
+  "characters": {
+    "daniel": {
+      "version": "v1_funeral",
+      "location": "cemetery, at the grave, under Marcus's umbrella",
+      "condition": "soaked but now sheltered",
+      "emotion": "grief released, beginning to forgive",
+      "holding": "father's brass pocket watch"
+    },
+    "marcus": {
+      "version": "v1_funeral",
+      "location": "cemetery, beside Daniel at the grave",
+      "condition": "dry under umbrella",
+      "emotion": "relief, still guilty",
+      "holding": "open black umbrella over both"
+    }
+  },
+  "locations": {
+    "cemetery": {
+      "version": "v1_rain"
+    }
+  },
+  "open_threads": [
+    "What the father kept inside the watch lid",
+    "What Marcus missed during the ten years"
+  ],
+  "next_beat_hint": "Shot 004 per script.md: they walk down the hill together under one umbrella (no speech).",
+  "updated": "2026-12-02T13:06:39"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "004",
+  "status": "done",
+  "created": "2026-12-02T13:06:39",
+  "beat": "One umbrella — the brothers leave the grave together.",
+  "duration_sec": 10,
+  "location": {
+    "id": "cemetery",
+    "version": "v1_rain"
+  },
+  "characters": [
+    {
+      "id": "daniel",
+      "version": "v1_funeral",
+      "action": "walks slowly down the path holding the watch against his chest"
+    },
+    {
+      "id": "marcus",
+      "version": "v1_funeral",
+      "action": "walks beside him holding the umbrella, tilts it to cover Daniel more than himself"
+    }
+  ],
+  "camera": "high wide shot, slow crane up and back, figures getting smaller",
+  "lighting": "same overcast grey, rain visibly getting lighter",
+  "ambience": "rain softening, footsteps on wet gravel, wind moving through bare trees",
+  "dialogue": [],
+  "narration": "",
+  "transition": "cut",
+  "consistency_prefix": true,
+  "keyframe_prompt": "High wide shot of a rainy hillside cemetery in late autumn. In the foreground, a fresh grave covered with white lilies. Further down, two men in black walk slowly side by side down a winding gravel path, sharing one large black umbrella: Daniel, slim, in a soaked black suit, holding something small against his chest, and Marcus, taller and broad-shouldered, in a long charcoal wool overcoat, holding the umbrella. Old weathered grey headstones, bare black trees, light rain, overcast flat grey sky, desaturated blue-grey palette. Photorealistic film still, 35mm anamorphic lens.",
+  "video_prompt": "The camera slowly cranes up and back over the cemetery as the two brothers walk away down the winding gravel path under one black umbrella, getting smaller in the frame. Halfway down, Marcus quietly tilts the umbrella so it covers Daniel more than himself, and the rain falls on Marcus's shoulder. The fresh grave with white lilies stays in the foreground. The rain becomes lighter. Photorealistic cinematic drama, slow calm movement.",
+  "transforms": [],
+  "attempts": {
+    "keyframe": 1,
+    "video": 1
+  },
+  "extra_attempts": {
+    "keyframe": 0,
+    "video": 0
+  },
+  "summary": "The brothers walk down the cemetery hill under one umbrella; Marcus tilts it to shelter Daniel, who holds the watch to his chest.",
+  "approved": true,
+  "approved_at": "2026-12-02T15:08:44",
+  "committed": "2026-12-02T15:08:52"
+}

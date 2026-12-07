@@ -1,0 +1,24 @@
+{
+  "id": "kitchen",
+  "kind": "location",
+  "name": "Dad's kitchen",
+  "role": "The late father's kitchen, the evening after the funeral. Shots 005-007.",
+  "description": "Small, old, lived-in small-town kitchen.",
+  "versions": [
+    {
+      "id": "v1_evening",
+      "label": "Evening, rain on the window",
+      "description": "small old lived-in American kitchen at dusk, worn wooden table with two chairs in the center, a single warm yellow pendant lamp hanging over the table, faded floral wallpaper, old refrigerator, a rain-streaked window showing cold blue dusk outside, a wall calendar, warm yellow light against cold blue shadows",
+      "base_version": null,
+      "from_shot": null,
+      "aspect_ratio": "16:9",
+      "prompts": {
+        "wide": "Empty establishing wide shot, no people. small old lived-in American kitchen at dusk, worn wooden table with two chairs in the center, a single warm yellow pendant lamp hanging over the table, faded floral wallpaper, old refrigerator, a rain-streaked window showing cold blue dusk outside, a wall calendar, warm yellow light against cold blue shadows. Photorealistic cinematic still, 35mm anamorphic lens, shallow depth of field, 8k"
+      },
+      "approved": true,
+      "created": "2026-12-02T12:37:31",
+      "approved_at": "2026-12-02T12:40:04"
+    }
+  ],
+  "created": "2026-12-02T12:37:31"
+}

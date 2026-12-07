@@ -1,0 +1,24 @@
+{
+  "id": "cemetery",
+  "kind": "location",
+  "name": "Hillside Cemetery",
+  "role": "Where the father is buried. Only location of the film.",
+  "description": "Small-town hillside cemetery, late autumn.",
+  "versions": [
+    {
+      "id": "v1_rain",
+      "label": "Heavy rain, overcast",
+      "description": "small-town hillside cemetery in late autumn, old weathered grey headstones on wet green grass, a fresh grave with a mound of dark earth covered in white lilies, bare black trees, a gravel path winding down the hill, heavy steady rain, overcast flat grey sky, desaturated blue-grey palette",
+      "base_version": null,
+      "from_shot": null,
+      "aspect_ratio": "16:9",
+      "prompts": {
+        "wide": "Empty establishing wide shot, no people. small-town hillside cemetery in late autumn, old weathered grey headstones on wet green grass, a fresh grave with a mound of dark earth covered in white lilies, bare black trees, a gravel path winding down the hill, heavy steady rain, overcast flat grey sky, desaturated blue-grey palette. Photorealistic cinematic still, 35mm anamorphic lens, shallow depth of field, 8k"
+      },
+      "approved": true,
+      "created": "2026-12-02T12:17:04",
+      "approved_at": "2026-12-02T12:40:04"
+    }
+  ],
+  "created": "2026-12-02T12:17:04"
+}
