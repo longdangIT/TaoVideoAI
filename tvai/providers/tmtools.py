@@ -127,6 +127,8 @@ class TMToolsProvider(Provider):
             raise err
 
         j = r.json()
+        if j.get("status") in ("queued", "processing") and j.get("task_id"):
+            j = self._wait_task(j)  # máy chủ chạy bất đồng bộ: trả task_id rồi mình hỏi trạng thái
         if j.get("status") not in (None, "success"):
             raise ProviderError("generation_failed", str(j)[:500], charged_unknown=True)
         self._save_output(j, req.out_path)
@@ -139,6 +141,33 @@ class TMToolsProvider(Provider):
             server_node=j.get("server_node"),
             raw={k: v for k, v in j.items() if k not in ("b64_json", "data_url")},
         )
+
+    def _wait_task(self, j: dict, every: float = 15.0, limit: float = 2400.0) -> dict:
+        """Chờ tác vụ đã xếp hàng chạy xong (GET /v1/tasks/<id>). Đã trừ credit, nên hết giờ thì báo
+        charged_unknown để lấy về sau bằng fetch-task, không gửi lại."""
+        tid = str(j["task_id"])
+        start = time.time()
+        while time.time() - start < limit:
+            time.sleep(every)
+            try:
+                with self._client() as client:
+                    r = client.get(f"/v1/tasks/{tid}")
+            except httpx.HTTPError:
+                continue
+            if r.status_code != 200:
+                continue
+            t = r.json()
+            st = str(t.get("task_status") or "").lower()
+            if st in ("completed", "success", "done"):
+                if not (t.get("download_url") or t.get("result_url") or t.get("url")):
+                    t.update(next((h for h in self.history(50) if h.get("id") == tid), {}))
+                url = t.get("download_url") or t.get("result_url") or t.get("url")
+                return {**j, **t, "status": "success", "task_id": tid, "download_url": url}
+            if st in ("failed", "error", "cancelled", "canceled"):
+                raise ProviderError("generation_failed", f"Tác vụ {tid} thất bại: {str(t)[:300]}",
+                                    charged_unknown=True)
+        raise ProviderError("timeout_unknown", f"Tác vụ {tid} chạy quá {limit:.0f}s chưa xong.",
+                            charged_unknown=True)
 
     def _save_output(self, j: dict, out: Path) -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -181,6 +210,12 @@ class TMToolsProvider(Provider):
         if r.status_code != 200:
             raise self._error(r)
         return r.json()
+
+    def download_task(self, task: dict, out: Path) -> None:
+        url = task.get("download_url") or task.get("result_url") or task.get("url")
+        if not url:
+            raise ProviderError("no_output", f"Tác vụ {task.get('id')} không có đường dẫn kết quả")
+        self._save_output({"download_url": url}, out)
 
 
 def _ensure_png(path: Path) -> None:

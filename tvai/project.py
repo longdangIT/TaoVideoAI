@@ -22,8 +22,12 @@ from pathlib import Path
 from .config import PROJECTS_DIR
 
 KIND_DIRS = {"character": "characters", "location": "locations"}
-DEFAULT_VIEWS = {"character": ["front", "side", "back"], "location": ["wide"]}
+# "avatar": ảnh cận mặt (đầu và vai) của nhân vật. Khi tạo video, avatar được gửi đầu tiên trong reference_files
+# để engine bám đúng khuôn mặt, vì ở ảnh toàn thân 9:16 khuôn mặt rất nhỏ.
+AVATAR_VIEW = "avatar"
+DEFAULT_VIEWS = {"character": ["front", AVATAR_VIEW, "side", "back"], "location": ["wide"]}
 DEFAULT_ASPECT = {"character": "9:16", "location": "16:9"}
+VIEW_ASPECT = {AVATAR_VIEW: "1:1"}  # góc nào cần tỉ lệ khác tỉ lệ của phiên bản
 
 
 def now() -> str:
@@ -113,6 +117,14 @@ class Project:
 
     def log_approval(self, what: str) -> None:
         self.meta.setdefault("approval_log", []).append({"at": now(), "what": what})
+
+    @property
+    def review_mode(self) -> str:
+        """manual = người dùng duyệt từng cảnh/ảnh; auto = CLI tự duyệt ngay khi tạo xong (người dùng chọn)."""
+        return self.meta.get("review_mode", "manual")
+
+    def auto_approve(self, what: str) -> None:
+        self.log_approval(f"{what} (tự duyệt)")
 
     # ------------------------------------------------------------------ story
     @property

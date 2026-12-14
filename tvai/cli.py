@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -14,8 +15,10 @@ from pathlib import Path
 from . import media
 from .config import CONSISTENCY_PREFIX
 from .project import (
+    AVATAR_VIEW,
     DEFAULT_ASPECT,
     DEFAULT_VIEWS,
+    VIEW_ASPECT,
     Project,
     ProjectError,
     keep_attempt,
@@ -39,6 +42,10 @@ TRANSITIONS = {
     "parallel": "tuyến song song ở nơi khác: khung đầu mới, được dùng phiên bản khác state.json",
 }
 VERSION_EXEMPT = {"flashback", "parallel"}
+REVIEW_MODES = {
+    "manual": "Duyệt thủ công: mỗi ảnh nhân vật/bối cảnh và mỗi video cảnh dừng lại chờ người dùng duyệt",
+    "auto": "Tự duyệt: ảnh và video cảnh tạo xong được duyệt ngay; người dùng xem bản dựng cuối và báo lỗi sau",
+}
 
 
 # ============================================================== helpers
@@ -105,6 +112,7 @@ def cmd_status(a) -> int:
        f" | Bản cuối: {'✅' if ap.get('final') else '—'}")
     _p(f"Ngân sách: đã dùng {p.spent():g} / {b['max_credits']:g} credit (còn {p.budget_left():g})"
        f" | Agent tự tạo lại: {b['max_retries_per_stage']} lần (thêm lượt khi người dùng báo lỗi)")
+    _p(f"Chế độ duyệt: {p.review_mode} — {REVIEW_MODES[p.review_mode]}")
     nv = (m.get("audio", {}).get("narrator_voice") or "").strip()
     _p(f"Giọng dẫn truyện: {nv if nv else '— chưa đặt (chỉ cần nếu có narration)'}")
 
@@ -244,7 +252,8 @@ def cmd_gen_asset(a) -> int:
         first = Path(a.seed_image) if a.seed_image else (refs.pop(0) if refs else None)
         n = len(list((vdir / "_attempts").glob(f"{view}_*.png"))) + 1
         out = vdir / "_attempts" / f"{view}_{n:02d}.png"
-        req = GenRequest("image", prompt, out, first, refs, v.get("aspect_ratio", "16:9"))
+        aspect = VIEW_ASPECT.get(view) or v.get("aspect_ratio", "16:9")
+        req = GenRequest("image", prompt, out, first, refs, aspect)
         _p(f"→ Tạo {a.kind} {a.id}/{a.version}/{view} (lần {n})")
         _describe_request(req, p)
         if a.dry_run:
@@ -252,9 +261,26 @@ def cmd_gen_asset(a) -> int:
         path = _generate(p, req, {"stage": "asset", "asset": f"{a.kind}/{a.id}/{a.version}/{view}"})
         keep_attempt(path, vdir / f"{view}.png")
         _p(f"  ✓ Xem ảnh: {vdir / f'{view}.png'}")
-    if not a.dry_run and not p.missing_views(a.kind, a.id, a.version):
-        _p("Đủ ảnh. DỪNG LẠI cho người dùng duyệt (approve asset ...).")
+    if not a.dry_run:
+        _asset_complete(p, a.kind, a.id, a.version)
     return 0
+
+
+def _asset_complete(p: Project, kind: str, aid: str, version: str) -> None:
+    """Phiên bản đã đủ ảnh: chế độ auto thì tự duyệt, không thì dừng chờ người dùng."""
+    if p.missing_views(kind, aid, version):
+        return
+    if p.review_mode == "auto":
+        asset = p.load_asset(kind, aid)
+        for x in asset["versions"]:
+            if x["id"] == version:
+                x["approved"], x["approved_at"], x["approved_by"] = True, now(), "auto"
+        p.save_asset(kind, asset)
+        p.auto_approve(f"asset {kind}/{aid}/{version}")
+        p.save_meta()
+        _p("Đủ ảnh. Chế độ tự duyệt: đã duyệt phiên bản này.")
+    else:
+        _p("Đủ ảnh. DỪNG LẠI cho người dùng duyệt (approve asset ...).")
 
 
 # ============================================================== shots
@@ -397,10 +423,16 @@ def _audio_block(p: Project, shot: dict) -> str:
     return "Audio: " + " ".join(parts)
 
 
-def _shot_refs(p: Project, shot: dict) -> list[Path]:
-    refs: list[Path] = []
-    for c in shot.get("characters", []):
-        refs += p.version_images("character", c["id"], c["version"])
+def _shot_refs(p: Project, shot: dict, stage: str) -> list[Path]:
+    """Ảnh tham chiếu của cảnh: nhân vật (theo thứ tự trong shot.json) rồi bối cảnh.
+
+    Avatar (cận mặt) của mọi nhân vật được xếp lên trước ảnh toàn thân để engine bám khuôn mặt.
+    Riêng keyframe giữ ảnh đầu tiên là ảnh chính diện toàn thân của nhân vật đầu (làm 'file', như trước).
+    """
+    imgs = [p.version_images("character", c["id"], c["version"]) for c in shot.get("characters", [])]
+    avatars = [x for group in imgs for x in group if x.stem == AVATAR_VIEW]
+    bodies = [x for group in imgs for x in group if x.stem != AVATAR_VIEW]
+    refs = bodies[:1] + avatars + bodies[1:] if stage == "keyframe" else avatars + bodies
     loc = shot.get("location", {})
     if loc.get("id"):
         refs += p.version_images("location", loc["id"], loc["version"])
@@ -446,7 +478,7 @@ def cmd_render(a) -> int:
     prompt = (shot.get(f"{stage}_prompt") or "").strip()
     if not prompt:
         raise ProjectError(f"Chưa có {stage}_prompt trong shot.json")
-    refs = _shot_refs(p, shot)
+    refs = _shot_refs(p, shot, stage)
     if shot.get("consistency_prefix", True) and refs:
         prompt = CONSISTENCY_PREFIX + prompt
     if stage == "video":
@@ -489,20 +521,121 @@ def cmd_render(a) -> int:
     shot.setdefault("attempts", {})[stage] = used + 1
     p.save_shot(shot)  # tính lượt ngay cả khi lỗi, để không vòng lặp tiêu credit
     path = _generate(p, req, {"stage": stage, "shot": a.shot})
+    _finish_stage(p, a.slug, a.shot, shot, stage, path)
+    return 0
 
+
+def _finish_stage(p: Project, slug: str, shot_id: str, shot: dict, stage: str, path: Path) -> None:
+    """Đưa kết quả một bước (file trong attempts/) thành file hiện hành của cảnh và đổi trạng thái."""
+    sd = p.shot_dir(shot_id)
     if stage == "keyframe":
         keep_attempt(path, sd / "keyframe.png")
         shot["status"] = "keyframe_ready"
         _p(f"  ✓ Ảnh khung đầu: {sd / 'keyframe.png'}")
-        _p(f"  Tiếp: python -m tvai render {a.slug} {a.shot} video")
+        _p(f"  Tiếp: python -m tvai render {slug} {shot_id} video")
     else:
         keep_attempt(path, sd / "video.mp4")
         media.last_frame(sd / "video.mp4", sd / "last.png")  # để cảnh sau nối tiếp
         shot["status"] = "video_ready"
         shot["approved"] = False
         _p(f"  ✓ Video: {sd / 'video.mp4'}")
-        _p("⏸ DỪNG: chờ người dùng xem video. Đạt → approve shot. Lỗi → reject-shot kèm góp ý.")
+        if p.review_mode == "auto":
+            shot["approved"], shot["approved_at"], shot["approved_by"] = True, now(), "auto"
+            p.auto_approve(f"shot {shot_id}")
+            p.save_meta()
+            _p("Chế độ tự duyệt: đã duyệt cảnh này. Tiếp: cập nhật state.json rồi commit-shot.")
+        else:
+            _p("⏸ DỪNG: chờ người dùng xem video. Đạt → approve shot. Lỗi → reject-shot kèm góp ý.")
     p.save_shot(shot)
+
+
+FETCH_WINDOW_SEC = 900  # tác vụ phải được tạo trong khoảng này trước lúc ghi lỗi
+
+
+def _parse_time(s: str) -> datetime:
+    t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    return t if t.tzinfo else t.astimezone()  # giờ không múi (ledger) = giờ máy
+
+
+def cmd_fetch_task(a) -> int:
+    """Lấy kết quả của tác vụ ĐÃ trừ credit nhưng CLI không nhận được (hết giờ chờ, mất kết nối...).
+    Chỉ dùng cho lần tạo mới nhất của đúng cảnh/bước đó, khi lần đó ghi lỗi 'có thể đã bị trừ credit'.
+    Không cấp lượt mới và không tốn thêm credit: ledger chỉ ghi thêm một dòng xác nhận (cost 0)."""
+    p = Project(a.slug)
+    if a.asset:
+        parts = a.asset.strip("/").split("/")
+        if len(parts) != 4 or parts[0] not in ("character", "location"):
+            raise ProjectError("--asset phải có dạng character|location/<id>/<version>/<góc>, vd location/inn/v1/wide")
+        akind, aid, aver, view = parts
+        v = p.version(akind, aid, aver)
+        if v.get("approved"):
+            raise Blocked("Phiên bản này đã duyệt, không thay ảnh được.")
+        stage, kind, label = "asset", "image", f"ảnh {a.asset}"
+        entries = [e for e in p.ledger() if e.get("stage") == "asset" and e.get("asset") == a.asset]
+        want = (v.get("prompts", {}).get(view) or "").strip()[:200]
+    else:
+        if not (a.shot and a.stage):
+            raise ProjectError("Cần <NNN> <keyframe|video>, hoặc --asset kind/id/version/góc")
+        shot = p.load_shot(a.shot)
+        stage, kind = a.stage, "image" if a.stage == "keyframe" else "video"
+        label = f"{stage} của cảnh {a.shot}"
+        if shot.get("status") == "done":
+            raise Blocked(f"Cảnh {a.shot} đã commit, không lấy kết quả thay vào được.")
+        entries = [e for e in p.ledger() if e.get("shot") == a.shot and e.get("stage") == stage]
+        want = (shot.get(f"{stage}_prompt") or "").strip()[:200]
+    if not entries or not entries[-1].get("uncertain"):
+        raise Blocked(
+            f"Lần tạo {label} gần nhất không phải lỗi 'có thể đã bị trừ credit', "
+            "nên không có gì để lấy về. fetch-task không dùng để tạo lại hay thay kết quả."
+        )
+    err = entries[-1]
+    if any(e.get("task_id") == a.task for e in p.ledger()):
+        raise Blocked(f"Tác vụ {a.task} đã được ghi trong ledger rồi.")
+
+    provider = get_provider(p.meta["provider"])
+    task = provider.find_task(a.task)
+    if not task:
+        raise ProjectError(f"Không thấy tác vụ {a.task} trong lịch sử {provider.name} (xem `python -m tvai history {a.slug}`).")
+    if task.get("mode") and task["mode"] != kind:
+        raise ProjectError(f"Tác vụ {a.task} là {task['mode']}, không phải {kind}.")
+    status = str(task.get("status", "")).lower()
+    if status in ("processing", "pending", "queued", "running"):
+        raise ProviderError("not_ready", f"Tác vụ {a.task} vẫn đang chạy ({status}). Chờ thêm rồi chạy lại lệnh này.")
+    if status not in ("completed", "success", "done"):
+        raise ProjectError(f"Tác vụ {a.task} không thành công (status={status}): không có kết quả để lấy.")
+    if task.get("created_at"):
+        created, err_at = _parse_time(task["created_at"]), _parse_time(err["at"])
+        lag = (err_at - created).total_seconds()
+        if not -120 <= lag <= FETCH_WINDOW_SEC:
+            raise ProjectError(
+                f"Tác vụ {a.task} được tạo lúc {created.astimezone():%H:%M:%S}, không khớp lần lỗi lúc "
+                f"{err_at:%H:%M:%S}: không phải tác vụ của lần tạo này."
+            )
+    if want and want not in str(task.get("prompt", "")):
+        raise ProjectError(f"Prompt của tác vụ {a.task} không khớp prompt của {label}.")
+
+    note = {"task_id": a.task, "resolves": err["at"], "charged": float(task.get("cost") or err.get("cost", 0)),
+            "note": "lấy kết quả của lần lỗi trước; credit đã tính ở dòng lỗi đó"}
+    if a.asset:
+        vdir = p.asset_dir(akind, aid) / aver
+        n = len(list((vdir / "_attempts").glob(f"{view}_*.png"))) + 1
+        out = vdir / "_attempts" / f"{view}_{n:02d}.png"
+        _p(f"→ Lấy kết quả tác vụ {a.task} cho {label} (không tốn thêm credit)")
+        provider.download_task(task, out)
+        p.record({"stage": "asset", "asset": a.asset, "provider": provider.name, "kind": kind, "cost": 0,
+                  **note, "file": str(out.relative_to(p.dir))})
+        keep_attempt(out, vdir / f"{view}.png")
+        _p(f"  ✓ Xem ảnh: {vdir / f'{view}.png'}")
+        _asset_complete(p, akind, aid, aver)
+        return 0
+
+    used = shot.get("attempts", {}).get(stage, 0)
+    out = p.shot_dir(a.shot) / "attempts" / f"{stage}_{max(used, 1):02d}.{'png' if kind == 'image' else 'mp4'}"
+    _p(f"→ Lấy kết quả tác vụ {a.task} cho cảnh {a.shot} / {stage} (lần {max(used, 1)}, không tốn thêm credit)")
+    provider.download_task(task, out)
+    p.record({"stage": stage, "shot": a.shot, "provider": provider.name, "kind": kind, "cost": 0,
+              **note, "file": str(out.relative_to(p.dir))})
+    _finish_stage(p, a.slug, a.shot, shot, stage, out)
     return 0
 
 
@@ -510,8 +643,11 @@ def cmd_reject_shot(a) -> int:
     """Ghi góp ý của người dùng và cấp thêm 1 lượt tạo lại. CHỈ chạy khi người dùng báo lỗi."""
     p = Project(a.slug)
     shot = p.load_shot(a.shot)
+    reopened = False
     if shot.get("status") == "done":
-        raise ProjectError(f"Cảnh {a.shot} đã chốt. Đặt lại status trong shot.json nếu thật sự muốn làm lại.")
+        if p.review_mode != "auto":
+            raise ProjectError(f"Cảnh {a.shot} đã chốt. Đặt lại status trong shot.json nếu thật sự muốn làm lại.")
+        reopened = True
     stages = ["keyframe", "video"] if a.redo == "keyframe" else ["video"]
     extra = shot.setdefault("extra_attempts", {})
     for st in stages:
@@ -523,6 +659,11 @@ def cmd_reject_shot(a) -> int:
     with open(p.shot_dir(a.shot) / "review.md", "a", encoding="utf-8") as f:
         f.write(f"\n## {now()} — người dùng báo lỗi (làm lại từ {a.redo})\n{a.note}\n")
     _p(f"Đã ghi góp ý cho cảnh {a.shot}, cấp thêm 1 lượt cho: {', '.join(stages)}.")
+    if reopened:
+        nxt = [s for s in p.shot_ids() if s > a.shot]
+        if nxt and p.load_shot(nxt[0]).get("transition") == "continue":
+            _p(f"⚠️ Cảnh {nxt[0]} nối tiếp (continue) từ khung cuối cảnh này: làm lại cảnh {a.shot} thì cảnh {nxt[0]} "
+               "có thể không còn khớp. Báo người dùng.")
     _p("Tiếp: sửa shot.json theo góp ý rồi render lại.")
     return 0
 
@@ -566,6 +707,19 @@ def cmd_assemble(a) -> int:
     out = p.dir / "renders" / f"{p.slug}_{datetime.now():%Y%m%d_%H%M}.mp4"
     media.concat([p.shot_dir(s) / "video.mp4" for s in done], out)
     _p(f"Đã ghép {len(done)} cảnh: {out}")
+    return 0
+
+
+def cmd_export(a) -> int:
+    """Xuất bản dựng của Studio (edit.json) thành phim, theo điểm cắt người dùng đã đặt."""
+    from .studio import edit as ed
+    from .studio import media_cache
+    p = Project(a.slug)
+    medias = {sid: m for sid in p.shot_ids() if (m := media_cache.prepare(p.shot_dir(sid)))}
+    clips = ed.load(p, {sid: m["duration"] for sid, m in medias.items()})["clips"]
+    out = Path(a.out) if a.out else ed.export_path(p)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ed.export(p, clips, {sid: m["has_audio"] for sid, m in medias.items()}, a.resolution, out)
     return 0
 
 
@@ -621,6 +775,75 @@ def cmd_approve(a) -> int:
         raise ProjectError("Mục duyệt: outline | asset | shot | checkpoint | retry | budget | final")
     p.save_meta()
     _p(f"Đã ghi nhận duyệt: {t} {' '.join(args)}")
+    return 0
+
+
+def cmd_mode(a) -> int:
+    """Xem / đổi chế độ duyệt. CHỈ đổi khi người dùng nói rõ trong chat (hoặc tự chọn trong Studio)."""
+    p = Project(a.slug)
+    if not a.mode:
+        _p(f"Chế độ duyệt: {p.review_mode} — {REVIEW_MODES[p.review_mode]}")
+        return 0
+    if a.mode == p.review_mode:
+        _p(f"Đã ở chế độ {a.mode}.")
+        return 0
+    p.meta["review_mode"] = a.mode
+    p.log_approval(f"review_mode {a.mode}")
+    p.save_meta()
+    _p(f"Đã đổi chế độ duyệt: {a.mode} — {REVIEW_MODES[a.mode]}")
+    if a.mode == "auto":
+        # Những gì đã tạo xong mà đang chờ duyệt cũng được duyệt luôn.
+        for sid in p.shot_ids():
+            shot = p.load_shot(sid)
+            if shot.get("status") == "video_ready" and not shot.get("approved"):
+                shot["approved"], shot["approved_at"], shot["approved_by"] = True, now(), "auto"
+                p.save_shot(shot)
+                p.auto_approve(f"shot {sid}")
+                _p(f"  Tự duyệt cảnh {sid} đang chờ → cập nhật state.json rồi commit-shot.")
+        for kind in ("character", "location"):
+            for asset in p.list_assets(kind):
+                changed = False
+                for v in asset["versions"]:
+                    if not v.get("approved") and not p.missing_views(kind, asset["id"], v["id"]):
+                        v["approved"], v["approved_at"], v["approved_by"] = True, now(), "auto"
+                        p.auto_approve(f"asset {kind}/{asset['id']}/{v['id']}")
+                        _p(f"  Tự duyệt {kind} {asset['id']}/{v['id']} đang chờ.")
+                        changed = True
+                if changed:
+                    p.save_asset(kind, asset)
+        p.save_meta()
+        _p("Outline, tăng ngân sách và bản cuối vẫn do người dùng duyệt. Mỗi bước vẫn chỉ tạo 1 lần.")
+    return 0
+
+
+def cmd_gen_thumb(a) -> int:
+    """Tạo ảnh nền thumbnail YouTube bằng model ảnh, theo mục thumb_art trong youtube/youtube.json."""
+    from .studio import youtube as yt
+
+    p = Project(a.slug)
+    art = next((x for x in yt.load(p)["thumb_art"] if x.get("name") == a.name), None)
+    if not art or not re.fullmatch(r"[a-z0-9_]{1,40}", a.name):
+        raise ProjectError(f"Chưa có mục thumb_art '{a.name}' trong {yt.meta_path(p)} (tên chỉ gồm a-z, 0-9, _)")
+    prompt = (art.get("prompt") or "").strip()
+    if not prompt:
+        raise ProjectError(f"thumb_art '{a.name}' chưa có prompt")
+    refs = [p.dir / r for r in art.get("refs", [])]
+    lost = [str(r) for r in refs if not r.exists()]
+    if lost:
+        raise ProjectError("Không thấy ảnh tham chiếu: " + ", ".join(lost))
+    current = yt.art_path(p, a.name)
+    if current.exists() and not a.redo and not a.dry_run:
+        raise Blocked(f"Ảnh {current.name} đã có. Chỉ làm lại (--redo) khi người dùng yêu cầu.")
+    n = len(list((current.parent / "_attempts").glob(f"{current.stem}_*.png"))) + 1
+    out = current.parent / "_attempts" / f"{current.stem}_{n:02d}.png"
+    req = GenRequest("image", f"{CONSISTENCY_PREFIX}{prompt}" if refs else prompt, out, None, refs, "16:9")
+    _p(f"→ Tạo ảnh nền thumbnail '{a.name}' (lần {n})")
+    _describe_request(req, p)
+    if a.dry_run:
+        return 0
+    path = _generate(p, req, {"stage": "thumbnail", "thumb": a.name})
+    keep_attempt(path, current)
+    _p(f"  ✓ Xem ảnh: {current}")
     return 0
 
 
@@ -695,6 +918,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true", help="Chỉ in request, không gọi API")
     s.set_defaults(fn=cmd_render)
 
+    s = sub.add_parser("fetch-task", help="Lấy kết quả tác vụ đã trừ credit khi render bị lỗi hết giờ / mất kết nối")
+    s.add_argument("slug")
+    s.add_argument("shot", nargs="?")
+    s.add_argument("stage", nargs="?", choices=["keyframe", "video"])
+    s.add_argument("--asset", help="thay cho <NNN> <stage>: character|location/<id>/<version>/<góc>")
+    s.add_argument("--task", required=True, help="id tác vụ trong `history`")
+    s.set_defaults(fn=cmd_fetch_task)
+
     s = sub.add_parser("commit-shot", help="Chốt cảnh đã đạt")
     s.add_argument("slug")
     s.add_argument("shot")
@@ -720,6 +951,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--range", help="vd 001-010")
     s.set_defaults(fn=cmd_assemble)
 
+    s = sub.add_parser("export", help="Xuất bản dựng Studio (edit.json) thành phim")
+    s.add_argument("slug")
+    s.add_argument("--resolution", default="720p", choices=["720p", "1080p"])
+    s.add_argument("--out", help="đường dẫn file mp4 (mặc định renders/<slug>_edit_<giờ>.mp4)")
+    s.set_defaults(fn=cmd_export)
+
     s = sub.add_parser("approve", help="Ghi nhận người dùng duyệt (Agent KHÔNG tự chạy)")
     s.add_argument("slug")
     s.add_argument("target")
@@ -728,6 +965,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     from .batch import add_parser as add_batch_parser
     add_batch_parser(sub)
+
+    s = sub.add_parser("mode", help="Xem / đổi chế độ duyệt: manual (thủ công) | auto (tự duyệt)")
+    s.add_argument("slug")
+    s.add_argument("mode", nargs="?", choices=list(REVIEW_MODES))
+    s.set_defaults(fn=cmd_mode)
+
+    s = sub.add_parser("gen-thumb", help="Tạo ảnh nền thumbnail YouTube bằng model ảnh (thumb_art trong youtube.json)")
+    s.add_argument("slug")
+    s.add_argument("name")
+    s.add_argument("--redo", action="store_true", help="tạo lại ảnh đã có (chỉ khi người dùng yêu cầu)")
+    s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_gen_thumb)
 
     s = sub.add_parser("studio", help="Mở giao diện dựng phim trên trình duyệt")
     s.add_argument("slug", nargs="?")

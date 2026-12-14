@@ -17,6 +17,8 @@ projects/<slug>/edit.json
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -127,67 +129,117 @@ def save(p: Project, clips: list, durations: dict[str, float]) -> dict:
 
 
 # ------------------------------------------------------------------ export
-def build_export_cmd(p: Project, clips: list[dict], has_audio: dict[str, bool],
-                     resolution: str, out: Path) -> list[str]:
+FPS = 24
+_V_ENC = ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+
+
+def _ff(args: list[str], cwd: Path) -> None:
+    """Chạy ffmpeg không đọc stdin (tránh treo khi chạy nền). Lỗi thì báo phần cuối stderr."""
+    p = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], cwd=cwd,
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        raise ValueError(f"ffmpeg lỗi:\n{p.stderr[-1500:]}")
+
+
+COVER_TOLERANCE = 0.2  # clip lệch tỷ lệ khung tới 20% thì phóng lấp đầy (cắt mép), lệch hơn thì thêm viền đen
+
+
+def _fit_filter(src: str, w: int, h: int) -> str:
+    """Engine đôi khi trả video tỷ lệ hơi khác (vd 3:2 trong phim 16:9). Lệch ít thì phóng lấp khung và cắt
+    phần mép thừa, để phim không bị viền đen chớp tắt giữa các cảnh; lệch nhiều (vd video dọc) thì giữ
+    nguyên hình và thêm viền."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height", "-of", "csv=p=0", src], capture_output=True, text=True)
+        sw, sh = (int(x) for x in r.stdout.strip().split(",")[:2])
+        off = abs((sw / sh) / (w / h) - 1)
+    except Exception:
+        off = 1.0
+    if off <= COVER_TOLERANCE:
+        return (f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+                f"crop={w}:{h}")
+    return (f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
+            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2")
+
+
+def export(p: Project, clips: list[dict], has_audio: dict[str, bool], resolution: str, out: Path,
+           log=print) -> Path:
+    """Xuất bản dựng thành một file mp4.
+
+    Làm từng bước, mỗi lệnh ffmpeg chỉ mở ít luồng: (1) cắt từng clip hình thành đoạn có số khung cố
+    định, (2) cắt từng đoạn âm ra WAV (đã fade, chỉnh âm lượng), (3) trộn các WAV theo vị trí trên
+    timeline (giữ được J-cut / L-cut), (4) nối hình bằng concat demuxer rồi ghép tiếng.
+    Một lệnh filter_complex duy nhất cho cả timeline sẽ treo khi có nhiều clip, vì concat đọc các
+    video lần lượt còn amix cần đọc mọi luồng âm cùng lúc."""
     if not clips:
         raise ValueError("Timeline trống, không có gì để xuất")
     w, h = RESOLUTIONS.get(p.meta.get("aspect_ratio", "16:9"), RESOLUTIONS["16:9"]).get(
         resolution, (1280, 720))
-    inputs: list[str] = []
-    index: dict[str, int] = {}
-    for c in clips:
-        if c["shot"] not in index:
-            index[c["shot"]] = len(index)
-            inputs += ["-i", str(p.shot_dir(c["shot"]) / "video.mp4")]
+    tmp = out.parent / f".{out.stem}_parts"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    try:
+        tail = f",setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=1"
+        segs: list[str] = []
+        audio: list[tuple[str, float]] = []  # (file wav, giây bắt đầu trên timeline)
+        t = 0.0
+        n = len(clips)
+        for i, c in enumerate(clips):
+            src = str(p.shot_dir(c["shot"]) / "video.mp4")
+            frames = max(1, round((c["out"] - c["in"]) * FPS))
+            seg = f"v{i:04d}.mp4"
+            vf = _fit_filter(src, w, h) + tail
+            _ff(["-ss", f"{c['in']:.3f}", "-i", src, "-an", "-vf", vf, "-frames:v", str(frames),
+                 *_V_ENC, seg], tmp)
+            segs.append(seg)
 
-    parts: list[str] = []
-    vlabels = []
-    t = 0.0
-    alabels = []
-    for i, c in enumerate(clips):
-        k = index[c["shot"]]
-        parts.append(
-            f"[{k}:v]trim=start={c['in']}:end={c['out']},setpts=PTS-STARTPTS,"
-            f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
-            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24,format=yuv420p[v{i}]"
-        )
-        vlabels.append(f"[v{i}]")
-        a = c["audio"]
-        if has_audio.get(c["shot"]) and not a["mute"] and a["volume"] > 0:
-            ain, aout = a["in"], a["out"]
-            start = t + a["offset"]
-            if start < 0:  # âm kéo sớm hơn đầu phim: cắt bớt phần thừa
-                ain, start = ain - start, 0.0
-            if aout - ain > 0.05:
+            a = c["audio"]
+            if has_audio.get(c["shot"]) and not a["mute"] and a["volume"] > 0:
+                ain, aout = a["in"], a["out"]
+                start = t + a["offset"]
+                if start < 0:  # âm kéo sớm hơn đầu phim: cắt bớt phần thừa
+                    ain, start = ain - start, 0.0
                 length = aout - ain
-                chain = (f"[{k}:a]atrim=start={ain:.3f}:end={aout:.3f},asetpts=PTS-STARTPTS,"
-                         f"aresample=48000,aformat=channel_layouts=stereo,volume={a['volume']}")
-                if a["fade_in"] > 0:
-                    chain += f",afade=t=in:st=0:d={a['fade_in']}"
-                if a["fade_out"] > 0:
-                    chain += f",afade=t=out:st={max(length - a['fade_out'], 0):.3f}:d={a['fade_out']}"
-                chain += f",adelay={int(round(start * 1000))}:all=1[a{i}]"
-                parts.append(chain)
-                alabels.append(f"[a{i}]")
-        t += c["out"] - c["in"]
+                if length > 0.05:
+                    af = f"aresample=48000,aformat=channel_layouts=stereo,volume={a['volume']}"
+                    if a["fade_in"] > 0:
+                        af += f",afade=t=in:st=0:d={a['fade_in']}"
+                    if a["fade_out"] > 0:
+                        af += f",afade=t=out:st={max(length - a['fade_out'], 0):.3f}:d={a['fade_out']}"
+                    af += f",apad,atrim=0:{length:.3f}"
+                    wav = f"a{i:04d}.wav"
+                    _ff(["-ss", f"{ain:.3f}", "-i", src, "-vn", "-af", af, "-c:a", "pcm_s16le", wav], tmp)
+                    audio.append((wav, start))
+            t += frames / FPS
+            log(f"Đoạn {i + 1}/{n} xong", flush=True)
 
-    parts.append("".join(vlabels) + f"concat=n={len(vlabels)}:v=1:a=0[vout]")
-    if alabels:
-        parts.append("".join(alabels)
-                     + f"amix=inputs={len(alabels)}:normalize=0:duration=longest,"
-                     f"apad,atrim=0:{t:.3f}[aout]")
-    else:
-        parts.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{t:.3f}[aout]")
+        (tmp / "video.txt").write_text("".join(f"file '{s}'\n" for s in segs), encoding="utf-8")
+        _ff(["-f", "concat", "-safe", "0", "-i", "video.txt", "-c", "copy", "video.mp4"], tmp)
 
-    return [
-        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-stats",
-        *inputs,
-        "-filter_complex", ";".join(parts),
-        "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-        str(out),
-    ]
+        log("Trộn tiếng...", flush=True)
+        if audio:
+            ins: list[str] = []
+            parts = []
+            for k, (wav, start) in enumerate(audio):
+                ins += ["-i", wav]
+                parts.append(f"[{k}:a]adelay={int(round(start * 1000))}:all=1[a{k}]")
+            parts.append("".join(f"[a{k}]" for k in range(len(audio)))
+                         + f"amix=inputs={len(audio)}:normalize=0:duration=longest,apad,atrim=0:{t:.3f}[out]")
+            (tmp / "mix.txt").write_text(";\n".join(parts), encoding="utf-8")
+            _ff([*ins, "-/filter_complex", "mix.txt", "-map", "[out]", "-c:a", "pcm_s16le", "mix.wav"], tmp)
+        else:
+            _ff(["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{t:.3f}",
+                 "-c:a", "pcm_s16le", "mix.wav"], tmp)
+
+        log("Ghép hình và tiếng...", flush=True)
+        _ff(["-i", "video.mp4", "-i", "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out.resolve())], tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    log(f"Đã xuất phim: {out}  ({t:.1f} giây)", flush=True)
+    return out
 
 
 def export_path(p: Project) -> Path:

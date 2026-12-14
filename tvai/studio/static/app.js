@@ -208,6 +208,8 @@ async function loadProject(slug, keep = false) {
   location.hash = slug;
   document.title = `${d.title} — TaoVideoAI Studio`;
   $("#budgetChip").innerHTML = `Credit: <b>${d.budget.spent}</b> / ${d.budget.max}`;
+  $("#modeSelect").value = d.review_mode || "manual";
+  $("#modeSelect").classList.toggle("auto", d.review_mode === "auto");
   const [w, h] = (d.aspect_ratio || "16:9").split(":").map(Number);
   S.aspect = w / h;
   fitStage();
@@ -1018,6 +1020,19 @@ function showJob(job, opt = {}) {
 // ================================================================ sự kiện
 function bindUI() {
   $("#projectSelect").addEventListener("change", (e) => loadProject(e.target.value));
+  $("#modeSelect").addEventListener("change", async (e) => {
+    const mode = e.target.value;
+    const msg = mode === "auto"
+      ? "Bật TỰ DUYỆT HẾT?\n\nẢnh và video cảnh tạo xong sẽ được duyệt ngay, Agent làm liền các cảnh sau. "
+        + "Cảnh/ảnh đang chờ duyệt cũng được duyệt luôn. Bạn xem bản dựng cuối rồi báo lỗi từng cảnh."
+      : "Chuyển về DUYỆT THỦ CÔNG?\n\nTừ giờ mỗi ảnh và mỗi video cảnh sẽ dừng lại chờ bạn duyệt.";
+    if (!confirm(msg)) { e.target.value = S.data.review_mode || "manual"; return; }
+    try {
+      const r = await post(projUrl("mode"), { mode });
+      toast(r.code === 0 ? (mode === "auto" ? "Đã bật tự duyệt hết" : "Đã chuyển về duyệt thủ công") : r.output, r.code !== 0);
+    } catch (err) { toast(err.message, true); }
+    await loadProject(S.slug, true);
+  });
   $("#playBtn").addEventListener("click", () => (S.playing ? pause() : play()));
   $("#prevBtn").addEventListener("click", () => {
     const L = layout();

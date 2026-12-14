@@ -26,6 +26,7 @@ from ..config import PROJECTS_DIR, ROOT
 from ..project import Project, ProjectError, read_json
 from . import edit as edit_mod
 from . import media_cache
+from . import youtube as yt_mod
 
 STATIC = Path(__file__).parent / "static"
 TOKEN = secrets.token_urlsafe(24)
@@ -170,6 +171,7 @@ def project_payload(slug: str) -> dict:
         "provider": p.meta.get("provider"),
         "budget": {"max": p.meta["budget"]["max_credits"], "spent": p.spent()},
         "approvals": p.meta.get("approvals", {}),
+        "review_mode": p.review_mode,
         "dialogue_language": p.meta.get("audio", {}).get("dialogue_language", ""),
         "state": p.state(),
         "shots": shots,
@@ -320,6 +322,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if not parts:
                 self._send_file(STATIC / "index.html", html_token=True)
+            elif parts == ["youtube"]:
+                self._send_file(STATIC / "youtube.html", html_token=True)
             elif parts[0] == "static" and len(parts) == 2 and re.match(r"^[\w.\-]+$", parts[1]):
                 self._send_file(STATIC / parts[1])
             elif parts[0] == "media" and len(parts) >= 3:
@@ -337,6 +341,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(items)
             elif len(parts) == 3 and parts[:2] == ["api", "project"]:
                 self._json(project_payload(parts[2]))
+            elif len(parts) == 3 and parts[:2] == ["api", "youtube"] and SLUG_RE.match(parts[2]):
+                self._json(yt_mod.payload(parts[2], _rel_url))
             elif len(parts) == 3 and parts[:2] == ["api", "job"]:
                 job = JOBS.get(parts[2])
                 if not job:
@@ -367,6 +373,17 @@ class Handler(BaseHTTPRequestHandler):
                 durations = {sid: m["duration"] for sid, m in shot_media(p).items()}
                 self._json(edit_mod.save(p, body.get("clips", []), durations))
 
+            elif action == "youtube":
+                self._json(yt_mod.save(p, body))
+
+            elif action == "youtube_thumb":
+                try:
+                    n = int(body.get("index", 0))
+                except (TypeError, ValueError):
+                    raise ProjectError("Số thứ tự thumbnail không hợp lệ") from None
+                f = yt_mod.save_thumb(p, n, str(body.get("data", "")))
+                self._json({"ok": True, "path": str(f), "url": _rel_url(p, f), "bytes": f.stat().st_size})
+
             elif action == "shot" and len(parts) == 5 and SHOT_RE.match(parts[4]):
                 self._json(save_shot_fields(slug, parts[4], body))
 
@@ -375,6 +392,13 @@ class Handler(BaseHTTPRequestHandler):
                 if not SHOT_RE.match(sid):
                     raise ProjectError("Thiếu số cảnh")
                 code, out = run_tvai("approve", slug, "shot", sid)
+                self._json({"code": code, "output": out})
+
+            elif action == "mode":
+                mode = body.get("mode")
+                if mode not in ("manual", "auto"):
+                    raise ProjectError("Chế độ: manual | auto")
+                code, out = run_tvai("mode", slug, mode)
                 self._json({"code": code, "output": out})
 
             elif action == "reject":
@@ -403,14 +427,11 @@ class Handler(BaseHTTPRequestHandler):
                 if _busy_job():
                     self._error("Đang có một tác vụ render/xuất phim chạy, chờ nó xong đã.", 409)
                     return
-                medias = shot_media(p)
-                durations = {sid: m["duration"] for sid, m in medias.items()}
-                clips = edit_mod.load(p, durations)["clips"]
+                res = body.get("resolution", "720p")
+                if res not in ("720p", "1080p"):
+                    raise ProjectError("Độ phân giải: 720p | 1080p")
                 out = edit_mod.export_path(p)
-                out.parent.mkdir(parents=True, exist_ok=True)
-                cmd = edit_mod.build_export_cmd(
-                    p, clips, {sid: m["has_audio"] for sid, m in medias.items()},
-                    body.get("resolution", "720p"), out)
+                cmd = tvai_cmd("export", slug, "--resolution", res, "--out", str(out))
                 rel = out.relative_to(p.dir).as_posix()
                 job = start_job("Xuất phim", cmd, heavy=True,
                                 on_done=lambda: {"path": str(out), "url": f"/media/{slug}/{rel}"})

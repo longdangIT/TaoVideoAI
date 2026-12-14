@@ -37,7 +37,7 @@ góp ý của bạn được ghi vào `shots/<NNN>/review.md`.
 ## Studio: giao diện dựng phim
 
 ```powershell
-python -m tvai studio the-umbrella
+python -m tvai studio <slug>
 ```
 
 Trình duyệt mở `http://127.0.0.1:8765`. Giao diện kiểu CapCut, chạy trên máy bạn:
@@ -52,7 +52,8 @@ Trình duyệt mở `http://127.0.0.1:8765`. Giao diện kiểu CapCut, chạy t
   - Hình ảnh: điểm vào/ra, duyệt cảnh hoặc báo lỗi.
   - Âm thanh: âm lượng 0–200%, fade vào/ra, tắt tiếng.
   - Phân cảnh: sửa beat, chuyển cảnh, lời thoại, âm môi trường, prompt. Xem trước (dry-run) rồi mới render thật.
-- **Xuất phim:** ffmpeg dựng đúng theo bản dựng ra `renders/`, không tốn credit.
+- **Xuất phim:** ffmpeg dựng đúng theo bản dựng ra `renders/`, không tốn credit. Chạy được cả ngoài Studio: `python -m tvai export <slug> [--resolution 1080p]`.
+- **📺 YouTube:** làm thumbnail 1280×720, soạn tiêu đề, mô tả, mục lục, hashtag và tag cho từng truyện.
 
 Bản dựng lưu ở `projects/<slug>/edit.json` và tự lưu khi sửa. Xoá clip khỏi timeline không xoá file gốc.
 Nút render trong Studio vẫn đi qua CLI nên giữ nguyên ngân sách và giới hạn 1 lượt mỗi bước.

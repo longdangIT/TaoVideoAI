@@ -12,10 +12,15 @@
   <div class="brand"><span class="logo">▶</span> TaoVideoAI <b>Studio</b></div>
   <select id="projectSelect" title="Dự án"></select>
   <div class="spacer"></div>
+  <select id="modeSelect" class="mode-select" title="Chế độ duyệt: thủ công = duyệt từng ảnh/cảnh; tự duyệt = tạo xong là duyệt luôn, bạn xem bản dựng cuối">
+    <option value="manual">🖐 Duyệt thủ công</option>
+    <option value="auto">⚡ Tự duyệt hết</option>
+  </select>
   <div class="chip" id="budgetChip" title="Credit đã dùng / ngân sách dự án">—</div>
   <button class="btn ghost" id="undoBtn" title="Hoàn tác (Ctrl+Z)">↶</button>
   <button class="btn ghost" id="redoBtn" title="Làm lại (Ctrl+Y)">↷</button>
   <span class="save-state" id="saveState"></span>
+  <a class="btn" id="ytLink" href="/youtube" onclick="this.href='/youtube'+location.hash" title="Thumbnail, tiêu đề, mô tả, hashtag cho YouTube" style="text-decoration:none">📺 YouTube</a>
   <button class="btn primary" id="exportBtn">Xuất phim</button>
 </header>
 

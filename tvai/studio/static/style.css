@@ -39,6 +39,8 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 textarea { width: 100%; resize: vertical; min-height: 60px; line-height: 1.45; }
 .chip { padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .chip b { color: var(--text); font-weight: 600; }
+.mode-select { border-radius: 999px; padding: 4px 10px; }
+.mode-select.auto { border-color: #d9a441; color: #f0c674; }
 .save-state { color: var(--muted); font-size: 12px; min-width: 70px; text-align: right; }
 .btn { border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .btn:hover { border-color: #3b3e47; background: #262830; }

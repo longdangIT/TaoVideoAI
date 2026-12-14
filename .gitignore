@@ -1,14 +1,37 @@
+# Khoá API và cấu hình riêng của máy (mẫu: .env.example)
 .env
-__pycache__/
-*.pyc
-projects/*/shots/*/attempts/
-projects/*/renders/
-projects/*/shots/*/studio/
+.env.*
+!.env.example
 
-# Ảnh và video do AI tạo: nặng, không đưa lên git
-projects/**/*.png
-projects/**/*.jpg
-projects/**/*.webp
-projects/**/*.mp4
-projects/**/*.m4a
-projects/**/_attempts/
+# Dữ liệu phim: kịch bản, ảnh, video, sổ credit. Chỉ giữ trên máy, git chỉ chứa code của tool.
+projects/
+
+# Ảnh / video / âm thanh tạo ra ngoài projects (vd batch-images)
+*.mp4
+*.m4a
+*.mp3
+*.wav
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Cấu hình Claude Code riêng của từng máy
+.claude/settings.local.json
+.claude/worktrees/
+
+# Hệ điều hành, trình soạn thảo, file tạm
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak

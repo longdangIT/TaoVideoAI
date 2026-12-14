@@ -1,0 +1,79 @@
+/* Trang YouTube: dùng biến màu và nút của style.css, bố cục riêng (cuộn được). */
+/* style.css khoá cuộn ở cả html lẫn body (Studio là app một màn hình); trang này phải mở khoá cả hai. */
+html.yt-root { height: auto; overflow: auto; }
+body.yt-page { display: block; overflow: visible; height: auto; min-height: 100vh; }
+body.yt-page .topbar { position: sticky; top: 0; z-index: 10; height: 44px; }
+body.yt-page .toast { bottom: 24px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.btn.small { padding: 3px 9px; font-size: 12px; }
+.muted { color: var(--muted); }
+
+.yt { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; padding: 14px; max-width: 1700px; margin: 0 auto; }
+@media (max-width: 1100px) { .yt { grid-template-columns: minmax(0, 1fr); } }
+.yt-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.card h2 { font-size: 14px; margin: 0; font-weight: 600; }
+.card h3 { font-size: 13px; margin: 0; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.card-head { display: flex; align-items: center; gap: 8px; }
+.card input[type=text], .card textarea { width: 100%; }
+.counter { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.counter.warn { color: var(--warn); }
+.counter.bad { color: var(--danger); }
+.hint { margin: 0; }
+.hint.warn { color: var(--warn); }
+.hint.ok { color: var(--ok); }
+
+.variants { display: flex; gap: 4px; }
+.variants button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 3px 10px; cursor: pointer; color: var(--muted); }
+.variants button.active { border-color: var(--accent); color: var(--accent); }
+.variants button.saved::after { content: " ✓"; color: var(--ok); }
+
+.canvas-wrap { background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.canvas-wrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.thumb-actions { display: flex; gap: 8px; align-items: center; }
+
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.form label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.form label.full { grid-column: 1 / -1; }
+.form label small { color: #6b7080; font-size: 11px; }
+.form label:has(input[type=checkbox]) { flex-direction: row; align-items: center; justify-content: space-between; }
+.form input[type=range] { width: 100%; accent-color: var(--accent); }
+.form input[type=color] { width: 100%; height: 28px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 2px; }
+
+.pick-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.pick-bar .radio { display: flex; align-items: center; gap: 4px; color: var(--text); }
+.pick-bar input[type=text] { width: 170px; }
+.img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; max-height: 360px; overflow: auto; padding-right: 2px; }
+.img-grid .img { position: relative; cursor: pointer; border-radius: 6px; overflow: hidden; border: 2px solid transparent; background: #000; aspect-ratio: 16 / 9; }
+.img-grid .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-grid .img span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; padding: 2px 4px; background: linear-gradient(transparent, rgba(0,0,0,.85)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.img-grid .img.bg { border-color: var(--accent); }
+.img-grid .img.inset { border-color: var(--warn); }
+.img-grid .img:hover { filter: brightness(1.15); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+.chip-tag.top { border-color: var(--accent); color: var(--accent); }
+.chip-tag button { background: none; border: none; cursor: pointer; color: var(--muted); padding: 0 4px; }
+.chip-tag button:hover { color: var(--danger); }
+
+.ch-row { display: grid; grid-template-columns: 64px 230px minmax(0, 1fr) 28px; gap: 6px; align-items: center; margin-bottom: 4px; }
+.ch-row .time { font-variant-numeric: tabular-nums; color: var(--accent); text-align: right; }
+.ch-row select { min-width: 0; }
+.ch-row button { background: none; border: none; color: var(--muted); cursor: pointer; }
+.ch-row button:hover { color: var(--danger); }
+
+/* xem trước kiểu YouTube */
+.previews { display: flex; flex-direction: column; gap: 14px; }
+.pv-desktop { width: 360px; }
+.pv-thumb { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.pv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-thumb.sm { width: 168px; border-radius: 8px; flex: none; }
+.pv-dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.8); color: #fff; font-size: 12px; font-weight: 600; padding: 1px 4px; border-radius: 4px; }
+.pv-thumb.sm .pv-dur { font-size: 11px; right: 4px; bottom: 4px; }
+.pv-meta { display: flex; gap: 10px; margin-top: 10px; }
+.pv-avatar { width: 36px; height: 36px; border-radius: 50%; background: #3a3d46; flex: none; }
+.pv-title { font-size: 16px; font-weight: 600; line-height: 22px; max-height: 44px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #f1f1f1; }
+.pv-title.sm { font-size: 14px; line-height: 20px; max-height: 40px; }
+.pv-sub { color: #aaa; font-size: 12px; line-height: 18px; margin-top: 4px; }
+.pv-small { display: flex; gap: 8px; width: 400px; }

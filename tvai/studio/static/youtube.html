@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi" class="yt-root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tvai-token" content="{{TOKEN}}">
+<title>YouTube · TaoVideoAI Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/youtube.css">
+</head>
+<body class="yt-page">
+<header class="topbar">
+  <div class="brand"><span class="logo">▶</span> TaoVideoAI <b>YouTube</b></div>
+  <a class="btn ghost" id="backLink" href="/">← Về Studio</a>
+  <select id="projectSelect" title="Truyện"></select>
+  <div class="spacer"></div>
+  <span class="save-state" id="saveState"></span>
+  <button class="btn" id="copyAllBtn" title="Chép tiêu đề + mô tả hoàn chỉnh + tag">📋 Chép tất cả</button>
+  <button class="btn primary" id="saveBtn">Lưu</button>
+</header>
+
+<main class="yt">
+  <!-- ===== Thumbnail ===== -->
+  <section class="yt-col">
+    <div class="card">
+      <div class="card-head">
+        <h2>Thumbnail</h2>
+        <div class="variants" id="variantTabs"></div>
+        <div class="spacer"></div>
+        <button class="btn small" id="dupVariantBtn" title="Nhân bản mẫu đang mở thành mẫu mới (tối đa 3, để thử A/B trên YouTube)">⧉ Nhân bản</button>
+        <button class="btn small danger" id="delVariantBtn" title="Xoá mẫu đang mở">🗑</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="thumb" width="1280" height="720"></canvas></div>
+      <div class="thumb-actions">
+        <button class="btn primary" id="saveThumbBtn">💾 Lưu ảnh JPG</button>
+        <a class="btn" id="dlThumb" download="thumbnail.jpg">⬇ Tải về</a>
+        <span class="muted" id="thumbInfo">1280 × 720 · tối đa 2 MB</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Chữ trên ảnh</h3>
+      <div class="form">
+        <label class="full">Tiêu đề lớn <small>xuống dòng = ngắt dòng · bọc trong *dấu sao* để tô màu nhấn</small>
+          <textarea id="t_headline" rows="2"></textarea></label>
+        <label>Dòng phụ <input type="text" id="t_sub"></label>
+        <label>Nhãn góc <input type="text" id="t_badge" placeholder="VD: SHERLOCK HOLMES · EP 2"></label>
+        <label>Phông chữ
+          <select id="t_font">
+            <option value="Impact">Impact (đậm, hẹp)</option>
+            <option value="Arial Black">Arial Black</option>
+            <option value="Bahnschrift">Bahnschrift</option>
+            <option value="Georgia">Georgia (cổ điển)</option>
+            <option value="Palatino Linotype">Palatino (cổ điển)</option>
+            <option value="Segoe UI Black">Segoe UI Black</option>
+          </select></label>
+        <label>Vị trí chữ
+          <select id="t_pos">
+            <option value="left">Bên trái</option>
+            <option value="right">Bên phải</option>
+            <option value="center">Giữa</option>
+            <option value="bottom">Dưới</option>
+          </select></label>
+        <label>Cỡ chữ <input type="range" id="t_size" min="60" max="230" step="2"></label>
+        <label>In hoa <input type="checkbox" id="t_upper"></label>
+        <label>Màu chữ <input type="color" id="t_color"></label>
+        <label>Màu nhấn <input type="color" id="t_accent"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Ảnh</h3>
+      <div class="form">
+        <label>Độ tối nền <input type="range" id="t_darken" min="0" max="0.9" step="0.02"></label>
+        <label>Phóng to nền <input type="range" id="t_zoom" min="1" max="2.5" step="0.02"></label>
+        <label>Dịch nền ngang <input type="range" id="t_bgx" min="0" max="1" step="0.01"></label>
+        <label>Dịch nền dọc <input type="range" id="t_bgy" min="0" max="1" step="0.01"></label>
+        <label>Viền tối (vignette) <input type="checkbox" id="t_vignette"></label>
+        <label>Vạch màu dưới đáy <input type="checkbox" id="t_stripe"></label>
+        <label>Ảnh chèn
+          <select id="t_inset_shape">
+            <option value="none">Không</option>
+            <option value="circle">Tròn</option>
+            <option value="rect">Khung chữ nhật</option>
+          </select></label>
+        <label>Cỡ ảnh chèn <input type="range" id="t_inset_size" min="160" max="560" step="4"></label>
+      </div>
+      <div class="pick-bar">
+        <span>Bấm ảnh bên dưới để đặt làm:</span>
+        <label class="radio"><input type="radio" name="pickFor" value="bg" checked> Nền</label>
+        <label class="radio"><input type="radio" name="pickFor" value="inset"> Ảnh chèn</label>
+        <div class="spacer"></div>
+        <select id="imgGroup"></select>
+        <input type="text" id="imgSearch" placeholder="Tìm (số cảnh, tên...)">
+      </div>
+      <div class="img-grid" id="imgGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== Nội dung ===== -->
+  <section class="yt-col">
+    <div class="card">
+      <div class="card-head"><h2>Tiêu đề</h2><div class="spacer"></div><span class="counter" id="titleCount"></span>
+        <button class="btn small" data-copy="title">Chép</button></div>
+      <input type="text" id="m_title" maxlength="100">
+      <div class="hint" id="titleHint"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Mô tả</h2><div class="spacer"></div><span class="counter" id="descCount"></span></div>
+      <textarea id="m_desc" rows="9"></textarea>
+      <div class="hint">Mục lục và hashtag được tự nối vào cuối mô tả (xem ô "Mô tả hoàn chỉnh").</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Hashtag</h2><div class="spacer"></div><span class="counter" id="tagCount"></span>
+        <button class="btn small" data-copy="hashtags">Chép</button></div>
+      <div class="chips" id="hashChips"></div>
+      <input type="text" id="hashInput" placeholder="Gõ hashtag rồi Enter (VD: SherlockHolmes)">
+      <div class="hint">3 hashtag đầu hiện phía trên tiêu đề video. Nên dùng 3–15 cái; quá 60 thì YouTube bỏ qua hết.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Mục lục (chapters)</h2><div class="spacer"></div>
+        <button class="btn small" id="addChapterBtn">＋ Thêm mốc</button></div>
+      <div id="chapters"></div>
+      <div class="hint" id="chapterHint"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Tag (từ khoá ẩn)</h2><div class="spacer"></div><span class="counter" id="kwCount"></span>
+        <button class="btn small" data-copy="tags">Chép</button></div>
+      <textarea id="m_tags" rows="3" placeholder="cách nhau bằng dấu phẩy"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Xem trước trên YouTube</h2>
+      <div class="previews">
+        <div class="pv-desktop">
+          <div class="pv-thumb"><img id="pvImg1" alt=""><span class="pv-dur" id="pvDur1"></span></div>
+          <div class="pv-meta">
+            <div class="pv-avatar"></div>
+            <div><div class="pv-title" id="pvTitle1"></div><div class="pv-sub">Kênh của bạn<br>0 lượt xem · vừa xong</div></div>
+          </div>
+        </div>
+        <div class="pv-small">
+          <div class="pv-thumb sm"><img id="pvImg2" alt=""><span class="pv-dur" id="pvDur2"></span></div>
+          <div><div class="pv-title sm" id="pvTitle2"></div><div class="pv-sub">Kênh của bạn · 0 lượt xem</div></div>
+        </div>
+        <div class="hint">Ô nhỏ là cỡ hiện trong mục "Video đề xuất" và kết quả tìm kiếm: chữ trên thumbnail phải đọc được ở cỡ này.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Mô tả hoàn chỉnh</h2><div class="spacer"></div>
+        <button class="btn small" data-copy="full">Chép</button></div>
+      <textarea id="m_full" rows="14" readonly></textarea>
+    </div>
+  </section>
+</main>
+<div class="toast hidden" id="toast"></div>
+<script src="/static/youtube.js"></script>
+</body>
+</html>

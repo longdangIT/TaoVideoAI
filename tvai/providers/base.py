@@ -72,3 +72,13 @@ class Provider(ABC):
 
     def history(self, limit: int = 20) -> object:
         return []
+
+    def find_task(self, task_id: str, limit: int = 50) -> dict | None:
+        """Tìm một tác vụ trong lịch sử của nhà cung cấp (dùng cho fetch-task)."""
+        h = self.history(limit)
+        items = h if isinstance(h, list) else (h.get("items") or h.get("data") or []) if isinstance(h, dict) else []
+        return next((t for t in items if isinstance(t, dict) and str(t.get("id")) == task_id), None)
+
+    def download_task(self, task: dict, out: Path) -> None:
+        """Tải kết quả của một tác vụ đã xong về out."""
+        raise ProviderError("unsupported", f"Nhà cung cấp {self.name} không hỗ trợ tải lại kết quả tác vụ")

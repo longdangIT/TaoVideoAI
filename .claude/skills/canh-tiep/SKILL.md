@@ -12,6 +12,11 @@ Mỗi cảnh phải được người dùng duyệt rồi mới làm cảnh sau,
 của cảnh trước. Vì vậy "làm N cảnh" nghĩa là: làm cảnh 1 → dừng chờ duyệt → khi người dùng
 "ok" thì chốt cảnh và tự làm cảnh tiếp, cho đến đủ N cảnh. Gặp ⛔ (mã thoát 2) thì dừng và báo.
 
+**Chế độ tự duyệt** (`status` ghi `Chế độ duyệt: auto`): CLI tự duyệt video ngay khi render xong, nên không
+dừng chờ và không chạy `approve`. Sau mỗi cảnh: cập nhật `state.json` → `commit-shot` → xem `last.png` cảnh vừa
+làm → viết cảnh sau. Làm đến đủ N cảnh (hoặc hết outline) rồi báo một lần. "Làm tất cả rồi dựng" thì dựng
+`edit.json` và `export` ở cuối. Mỗi bước vẫn chỉ render 1 lần.
+
 ## 1. Nắm tình hình
 - `python -m tvai status <slug>`. Có "Việc đang chặn" thì báo và dừng.
 - Có cảnh đang dở thì xử lý cảnh đó trước:
@@ -29,6 +34,12 @@ của cảnh trước. Vì vậy "làm N cảnh" nghĩa là: làm cảnh 1 → d
   `camera`, `lighting`, **`ambience`** (bắt buộc), `dialogue`, `narration`, **`transition`** (bắt buộc, xem bảng trong
   CLAUDE.md), `keyframe_prompt` (mọi kiểu trừ `continue`), `video_prompt`, `transforms`,
   `consistency_prefix`.
+- Viết prompt **sau khi xem `last.png` của cảnh trước** (vị trí, hướng nhìn, ánh sáng, đồ vật), không chép
+  nguyên kịch bản viết sẵn.
+- **Chọn góc máy theo [camera.md](camera.md)**: mỗi cảnh chọn cỡ cảnh + góc đặt máy + chuyển động máy, ghi vào
+  `camera` dạng `medium close-up · low angle · slow arc left`, và viết thành câu `Camera: ...` riêng trong
+  `video_prompt`. Trước khi chọn, xem `camera` của 2–3 cảnh trước để **không lặp** (luật đa dạng ở mục 5 của
+  camera.md). Keyframe phải chụp đúng điểm bắt đầu của chuyển động.
 - `python -m tvai render <slug> <NNN> <stage> --dry-run` để kiểm tra những ảnh sẽ gửi đi.
 
 ## 3. Tạo video rồi dừng

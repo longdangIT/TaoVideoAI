@@ -8,6 +8,13 @@ dựa trên mạch truyện, bối cảnh và trạng thái nhân vật, rồi �
 ngân sách. Bạn **không tự chấm** kết quả và **không tự tạo lại**. Bạn tạo xong thì báo đường
 dẫn file rồi dừng, chờ người dùng xem.
 
+**Chế độ duyệt** (`review_mode` trong `project.json`, xem bằng `status` hoặc `mode <slug>`):
+- `manual` (mặc định): như trên, dừng ở từng ảnh và từng video cảnh.
+- `auto` (người dùng chọn): CLI **tự duyệt** ảnh và video cảnh ngay khi tạo xong. Bạn làm liền các cảnh:
+  render → cập nhật `state.json` → `commit-shot` → cảnh sau, cho đến hết rồi dựng phim. Người dùng xem bản
+  dựng cuối và báo lỗi từng cảnh sau (`reject-shot` mở lại được cảnh đã chốt). Outline, tăng ngân sách và
+  bản cuối vẫn do người dùng duyệt. Vẫn **không tự chấm, không tự tạo lại**.
+
 Mọi trạng thái nằm trong `projects/<slug>/` (xem docstring trong `tvai/project.py`).
 Đầu mỗi phiên, chạy `python -m tvai status <slug>` trước khi làm gì khác.
 
@@ -22,6 +29,9 @@ Mọi trạng thái nằm trong `projects/<slug>/` (xem docstring trong `tvai/pr
 2. **Nhân vật và bối cảnh.** `new-asset`, rồi `new-version` → điền `description`,
    `prompts` trong `asset.json` (nhân vật thì điền thêm `voice`) → `gen-asset` → báo đường dẫn ảnh
    kèm hồ sơ giọng.
+   Nhân vật có 4 góc: `front`, `avatar`, `side`, `back`. `avatar` là ảnh cận mặt (đầu và vai, tỉ lệ 1:1) tạo từ ảnh
+   `front`. Khi render, avatar của mọi nhân vật trong cảnh được gửi lên đầu `reference_files` để engine giữ đúng mặt.
+   Prompt avatar: `Close-up portrait, head and shoulders, facing the viewer, neutral expression. <description>. <phong cách>, plain off-white background.`
    ⏸ Người dùng duyệt từng phiên bản. Họ góp ý thì sửa prompt và tạo lại.
 3. **Vòng cảnh.** Bạn tự quyết định và viết cảnh tiếp (skill `/canh-tiep`), tạo video, rồi
    ⏸ người dùng xem video:
@@ -38,8 +48,19 @@ thường, cảnh `needs_redo` thì đọc góp ý trong `feedback`. Bản dựn
 **Không bao giờ tự bấm nút duyệt / báo lỗi / render trong Studio thay người dùng**, và không sửa `edit.json`
 trừ khi người dùng nhờ.
 
+Trang **📺 YouTube** của Studio (`/youtube#<slug>`) soạn gói đăng cho từng truyện: thumbnail 1280×720 (tối đa 3 mẫu,
+vẽ bằng canvas từ khung hình/ảnh nhân vật), tiêu đề, mô tả, mục lục (neo theo cảnh, giờ tự tính từ `edit.json`),
+hashtag, tag. Dữ liệu ở `projects/<slug>/youtube/youtube.json`, ảnh ở `youtube/thumbnail_<n>.jpg`
+(xem `tvai/studio/youtube.py`). Tiêu đề/mô tả viết bằng ngôn ngữ của phim.
+Muốn ảnh nền riêng cho thumbnail (không lấy từ khung hình phim): thêm mục `thumb_art` (`name`, `prompt`, `refs` là ảnh
+nhân vật) vào `youtube.json` rồi `gen-thumb` (1 credit/ảnh, tính vào ngân sách). Prompt chừa trống một nửa khung cho chữ và
+không xin chữ trong ảnh; chữ do trang YouTube vẽ. Ảnh `art_<name>.png` hiện trong nhóm "Ảnh AI cho thumbnail".
+Thumbnail không lộ kết truyện, chữ tối đa 3 từ và không lặp lại tiêu đề.
+
 ## Luật cứng
 
+- **Chỉ đổi chế độ duyệt (`mode <slug> manual|auto`) khi người dùng nói rõ trong chat.** Ở chế độ `auto`
+  không chạy `approve shot` / `approve asset`: CLI đã tự duyệt.
 - **Chỉ chạy `approve ...` và `reject-shot ...` khi người dùng nói rõ trong chat** ("duyệt outline",
   "cảnh 3 ok", "cảnh 3 lỗi: ..."). Ghi đúng mục họ duyệt và chép góp ý nguyên văn vào `--note`.
 - **Không tự chấm kết quả, không tự tạo lại.** Mỗi bước của cảnh chỉ được tạo 1 lần. Mỗi lần
@@ -48,6 +69,9 @@ trừ khi người dùng nhờ.
   không sửa `approved`, `attempts`, `extra_attempts`, `project.json`, `ledger.jsonl`.
 - **Mã thoát 3 kèm "có thể đã bị trừ credit"**: chạy `python -m tvai history <slug>` trước, KHÔNG
   gửi lại ngay. Lỗi 409 (tác vụ trùng) cũng không gửi lại ngay.
+  Nếu `history` có tác vụ của đúng lần đó (đang `processing` hoặc đã `completed`) thì đó là tác vụ đã trả tiền:
+  chờ nó xong rồi `fetch-task <slug> <NNN> <stage> --task <id>` để lấy kết quả, không tốn thêm credit, không cần
+  lượt mới. Không có tác vụ nào (vd lỗi 502) thì báo người dùng: làm lại cần họ cho phép (`approve retry`).
 - Phiên bản ngoại hình đã duyệt thì không sửa. Cần khác đi thì tạo phiên bản mới.
 - Trước mỗi lần render, chạy `render ... --dry-run` để kiểm tra những ảnh sẽ được gửi đi.
 
@@ -56,6 +80,10 @@ trừ khi người dùng nhờ.
 Đọc theo thứ tự: `status` → `story/outline.md` → `story/state.json` → 2–3 mục cuối của
 `story/log.md` → góp ý của người dùng trong `review.md` các cảnh gần đây. Có thể xem `last.png`
 của cảnh trước để biết cảnh dừng ở khung hình nào, **chỉ để viết prompt nối tiếp, không phải để chấm**.
+
+**Viết từng cảnh một, sau khi có video cảnh trước.** Outline hay script chỉ là khung. Trước khi viết prompt cảnh
+sau, xem `last.png` (và nếu cần `frames` của `video.mp4`) cảnh trước: nhân vật đang đứng đâu, quay mặt hướng nào,
+ánh sáng, đồ vật trên hình. Prompt cảnh sau phải mô tả đúng cái đang có trên hình, nhất là với `continue` và `cut`.
 
 Sau đó trả lời:
 
@@ -104,6 +132,8 @@ quay tiếp liền mạch. CLI tự suy ra khung đầu và ảnh tham chiếu t
 - **`video_prompt`** (chuyển động 10 giây): hành động từ đầu đến cuối, chuyển động máy quay
   (dolly in, orbit, pan, handheld...), không khí, âm thanh môi trường. Đoạn cuối phải kết thúc
   ở trạng thái mà cảnh sau có thể nối tiếp.
+- **Góc máy phải đa dạng.** Chọn cỡ cảnh, góc đặt máy và chuyển động theo
+  `.claude/skills/canh-tiep/camera.md`. Không lặp chuyển động ở hai cảnh liền nhau, không lạm dụng push-in.
 - `consistency_prefix: true` mặc định. **Đặt `false` ở cảnh biến đổi** (bị thương, thay đồ,
   biến hình), vì câu "giữ nguyên trang phục" sẽ chống lại thay đổi đó.
 - **Không viết âm thanh hay lời thoại trong `video_prompt`.** Âm thanh để ở các trường riêng (mục dưới).
@@ -159,11 +189,16 @@ python -m tvai new-version <slug> <kind> <id> <version> [--from <v>] [--from-sho
 python -m tvai gen-asset <slug> <kind> <id> <version> [--views front,side] [--seed-image path] [--dry-run]
 python -m tvai new-shot <slug>
 python -m tvai render <slug> <NNN> keyframe|video [--dry-run]
+python -m tvai fetch-task <slug> <NNN> keyframe|video --task <id>   (lấy kết quả tác vụ đã trừ credit khi render lỗi hết giờ)
+python -m tvai fetch-task <slug> --asset location/<id>/<version>/<góc> --task <id>   (như trên, cho ảnh nhân vật/bối cảnh)
 python -m tvai reject-shot <slug> <NNN> --note "..." [--redo video|keyframe]
 python -m tvai commit-shot <slug> <NNN> --summary "..."
 python -m tvai assemble <slug> [--range 001-010]
+python -m tvai export <slug> [--resolution 720p|1080p] [--out file.mp4]   (xuất bản dựng Studio theo edit.json)
 python -m tvai frames <video> [--every 0.5]
+python -m tvai mode <slug> [manual|auto]       (chế độ duyệt; chỉ đổi khi người dùng nói rõ)
 python -m tvai approve <slug> outline | asset <kind> <id> <v> | shot <NNN> | checkpoint | retry <NNN> <stage> | budget <n> | final
+python -m tvai gen-thumb <slug> <name> [--dry-run] [--redo]   (ảnh nền thumbnail YouTube; --redo chỉ khi người dùng yêu cầu)
 python -m tvai studio [slug] [--port 8765]   (giao diện dựng phim cho người dùng)
 python -m tvai batch-images <file.csv> [--run] [--limit N] [--numbering scene|seq]   (ảnh hàng loạt từ cột prompt)
 ```

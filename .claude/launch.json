@@ -4,9 +4,9 @@
     {
       "name": "studio",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "tvai", "studio", "the-umbrella", "--no-browser"],
-      "port": 8765,
-      "url": "http://127.0.0.1:8765"
+      "runtimeArgs": ["-m", "tvai", "studio", "--no-browser", "--port", "8766"],
+      "port": 8766,
+      "url": "http://127.0.0.1:8766"
     }
   ]
 }
